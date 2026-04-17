@@ -1,0 +1,19 @@
+{
+  "name": "同人イベント管理ツール",
+  "short_name": "同人管理",
+  "description": "同人誌即売会のサークル・購入予定・画像・URLを管理するツール",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0f0f",
+  "theme_color": "#0f0f0f",
+  "icons": [
+    {
+      "src": "./icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

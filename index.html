@@ -1,0 +1,2382 @@
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="同人イベント管理">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/app-icon.svg">
+<title>同人イベント管理ツール ver46</title>
+<style>
+body{font-family:sans-serif;background:#0f0f0f;color:#eee;padding:10px;margin:0}
+input,button,select,textarea{padding:8px;margin:4px;font-size:14px;border-radius:6px;border:1px solid #444;background:#171717;color:#eee;box-sizing:border-box}
+button{cursor:pointer}
+textarea{width:100%;min-height:84px;resize:vertical}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.card{background:#1b1b1b;padding:10px;margin:10px 0;border-radius:8px;border:1px solid #333}
+.tag{display:inline-block;padding:2px 6px;margin-right:4px;font-size:12px;border-radius:4px;background:#3949ab}
+.goodsTag{background:#444;padding:2px 6px;border-radius:4px;margin-right:4px;font-size:12px;display:inline-block;margin-bottom:4px}
+.attrTag{background:#00695c;padding:2px 6px;border-radius:4px;margin-right:4px;font-size:12px;display:inline-block;margin-bottom:4px;cursor:pointer}
+.priorityTag{padding:2px 8px;border-radius:4px;margin-right:6px;font-size:12px;font-weight:bold;display:inline-block;margin-bottom:4px;color:#111}
+.priorityMust{background:#ef5350;color:#fff}
+.priorityMaybe{background:#ffee58;color:#222}
+.priorityNone{background:#757575;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(var(--card-columns,2),minmax(0,1fr));gap:10px}
+.deleteBtn{background:#802020;color:#fff;border:none;border-radius:4px;padding:6px 10px}
+.tweetBox{margin-top:10px;overflow:hidden}
+.fieldRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fieldRow > *{flex:1 1 140px}
+.inlineGroup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+.sectionTitle{font-size:12px;color:#bbb;margin-top:8px}
+hr{border:none;border-top:1px solid #333;margin:12px 0}
+.smallBtn{padding:4px 8px;font-size:12px}
+.quickAdd{background:#161616;border:1px solid #2f2f2f;border-radius:10px;padding:10px;margin-bottom:10px}
+.quickAddTitle{font-size:13px;color:#bbb;margin:2px 0 8px}
+.compactChecks{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.recentBadge{background:#2e7d32;color:#fff;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:bold}
+.attrManage{background:#141414;border:1px solid #2c2c2c;border-radius:10px;padding:10px;margin-top:8px}
+.attrManageHead{font-size:13px;color:#bbb;margin-bottom:6px}
+.attrManageList{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.attrManageTag{display:inline-flex;align-items:center;gap:6px;background:#00695c;padding:4px 8px;border-radius:999px;font-size:12px}
+.attrManageTag button{margin:0;padding:2px 6px;font-size:11px;line-height:1;border:none;background:#004d40;color:#fff;border-radius:999px;width:auto}
+.helperText{font-size:12px;color:#9e9e9e;margin-top:4px}
+.priceRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.priceRow input{flex:1 1 140px}
+.resetPriceBtn{background:#455a64;color:#fff;border:none}
+
+.mediaControls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mediaControls > *{flex:1 1 180px}
+.mediaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;align-items:start}
+.mediaPanel{background:#121212;border:1px solid #2d2d2d;border-radius:8px;padding:8px;min-height:360px;overflow:hidden}
+.mediaPanelHead{font-size:12px;color:#bbb;margin-bottom:6px}
+.imagePreviewWrap{display:flex;align-items:center;justify-content:center;min-height:320px;background:#0c0c0c;border-radius:6px;border:1px solid #222;overflow:hidden}
+.imagePreviewWrap img{width:100%;height:320px;object-fit:contain;display:block;background:#000}
+.imageGalleryWrap{min-height:320px;background:#0c0c0c;border-radius:6px;border:1px solid #222;overflow:auto;padding:8px}
+.imageGallery{display:grid;gap:8px;min-height:304px}
+.imageThumbCard{background:#111;border:1px solid #222;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.imageThumbFrame{background:#000;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:0;flex:1;cursor:pointer}
+.imageThumbFrame img{width:100%;height:100%;max-height:240px;object-fit:contain;display:block;background:#000}
+.imageThumbMeta{font-size:11px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imageThumbActions{display:flex;gap:6px;flex-wrap:wrap}
+.imageThumbActions button{margin:0;width:auto;padding:4px 8px;font-size:11px}
+.imageThumbCard.dragging{opacity:.55;outline:2px dashed #64b5f6}
+.imageDragHandle{display:inline-flex;align-items:center;justify-content:center;background:#37474f;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.imageDragHandle:active{cursor:grabbing}
+.imageCountText{font-size:12px;color:#aaa}
+.imageActionRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.imageActionRow button{width:auto}
+.hiddenFileInput{display:none}
+.toggleSelect{min-width:160px}
+.imageHistoryRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.imageHistoryRow button{width:auto}
+.historyHint{font-size:12px;color:#9e9e9e}
+
+.imageModal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+.imageModal.show{display:flex}
+.imageModalInner{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.imageModalClose{position:absolute;top:0;right:0;background:#b71c1c;color:#fff;border:none;border-radius:999px;width:52px;height:52px;font-size:28px;font-weight:bold;line-height:1;z-index:3;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+.imageModalViewport{flex:1;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:0}
+.imageModalNav{background:#1f1f1f;color:#fff;border:1px solid #555;border-radius:999px;width:52px;height:52px;font-size:28px;line-height:1;flex:0 0 auto}
+.imageModalFigureWrap{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.imageModalFigure{display:flex;align-items:center;justify-content:center;background:#050505;border:1px solid #2f2f2f;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.imageModalFigure img{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.imageModalFooter{width:min(900px,96vw);padding:10px 0 0;display:flex;flex-direction:column;gap:8px}
+.imageModalMeta{font-size:13px;color:#d0d0d0;text-align:center}
+.imageModalSliderWrap{display:flex;flex-direction:column;gap:6px}
+.imageModalSliderRow{display:flex;align-items:center;gap:10px}
+.imageModalSliderRow input[type="range"]{flex:1;margin:0;padding:0;background:transparent}
+.imageModalSliderValue{min-width:52px;text-align:right;font-size:13px;color:#ddd}
+.imageModalMarks{display:flex;justify-content:space-between;font-size:10px;color:#8f8f8f;padding:0 2px}
+.tweetFallback a{color:#90caf9;word-break:break-all}
+
+.selectionToolbar{background:#141414;border:1px solid #2c2c2c;border-radius:10px;padding:10px;margin-top:8px}
+.selectionToolbarHead{font-size:13px;color:#bbb;margin-bottom:6px}
+.compactCardBody{display:flex;flex-direction:column;gap:8px}
+.compactTitle{font-size:14px;font-weight:bold;color:#fff}
+.compactTagRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.boothTag{background:#6d4c41}
+.priceTag{background:#455a64}
+.modeSelect{min-width:150px}
+.selectCheck{width:18px;height:18px;margin:0;flex:0 0 auto}
+.bulkDeleteBtn{background:#c62828;color:#fff;border:none;font-size:15px;font-weight:bold;padding:10px 14px}
+.purchaseTag{background:#2e7d32;color:#fff}
+.purchaseButton{background:#2e7d32;color:#fff;border:none;font-size:15px;font-weight:bold;padding:10px 16px;border-radius:8px}
+.purchaseButton.isBought{background:#1565c0}
+.purchaseButtonRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.purchaseStatusHint{font-size:12px;color:#9e9e9e}
+
+.urlInputList{display:flex;flex-direction:column;gap:8px}
+.urlInputRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.urlInputRow input{flex:1 1 320px}
+.urlRowIndex{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:999px;background:#263238;color:#fff;font-size:12px}
+.urlRowRemoveBtn{width:auto}
+.urlAddControls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.urlAddControls button{width:auto}
+.urlHelpText{font-size:12px;color:#9e9e9e;margin-top:6px}
+
+.manageSection{background:#141414;border:1px solid #2c2c2c;border-radius:10px;margin-top:8px;overflow:hidden}
+.manageSectionHead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;margin:0;border:none;background:#161616;color:#eee;font-size:14px;font-weight:bold;text-align:left;cursor:pointer}
+.manageSectionHead:hover{background:#1c1c1c}
+.manageSectionArrow{font-size:16px;line-height:1;flex:0 0 auto}
+.manageSectionBody{padding:10px;display:block}
+.manageSection.is-collapsed .manageSectionBody{display:none}
+.manageSectionHeadLabel{display:flex;align-items:center;gap:8px;min-width:0}
+.cardUrlRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.cardUrlLink{display:inline-flex;align-items:center;gap:6px;color:#90caf9;text-decoration:none;word-break:break-all;font-size:12px}
+.cardUrlLink:hover{text-decoration:underline}
+.cardUrlHint{font-size:12px;color:#9e9e9e}
+.imageThumbFrame{position:relative}
+.imageUrlJump{position:absolute;top:6px;right:6px;z-index:2;width:auto;padding:4px 8px;font-size:11px;background:rgba(21,101,192,.92);color:#fff;border:none;border-radius:999px}
+.imagePanelLinkRow{display:flex;justify-content:flex-end;margin-bottom:6px}
+.imagePanelLinkRow .cardUrlLink{font-size:11px}
+
+
+.card.dragging{opacity:.52;outline:2px dashed #64b5f6}
+.cardDragHandle{display:inline-flex;align-items:center;justify-content:center;background:#37474f;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.cardDragHandle:active{cursor:grabbing}
+.cardDropPlaceholder{border:2px dashed #64b5f6;border-radius:8px;min-height:64px;background:rgba(100,181,246,.08)}
+.imageGalleryWrap.dropActive,.mediaPanel.dropActive,.imagePreviewWrap.dropActive{outline:2px dashed #64b5f6;outline-offset:-2px;background:#10202c}
+.imageDropHint{font-size:11px;color:#8fc7ff;margin-top:6px}
+.imageModalActionRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.imageModalActionRow button{width:auto}
+.imageModalSwipeHint{font-size:11px;color:#9e9e9e;text-align:center}
+.hiddenModalFileInput{display:none}
+
+.floatingNav{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:9998;display:flex;align-items:center;gap:6px;pointer-events:none}
+.floatingNavInner{display:flex;flex-direction:column;gap:8px;pointer-events:auto;transition:transform .2s ease,opacity .2s ease}
+.floatingNav.is-hidden .floatingNavInner{transform:translateX(calc(100% + 18px));opacity:.25}
+.floatingNavToggle{pointer-events:auto;background:#263238;color:#fff;border:none;border-radius:999px;width:44px;height:44px;font-size:18px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.floatingNavBtn{background:#1565c0;color:#fff;border:none;border-radius:999px;width:52px;height:52px;font-size:22px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.cardColumnToolbar{background:#141414;border:1px solid #2c2c2c;border-radius:10px;padding:10px;margin-top:8px}
+.cardColumnToolbar .fieldRow{align-items:center}
+.tweetScrollWrap{overflow-x:auto;overflow-y:hidden;border-radius:8px}
+.tweetScrollInner{min-width:550px}
+.tweetScrollRangeWrap{margin-top:8px}
+.tweetScrollRangeWrap input[type="range"]{width:100%;margin:0}
+.tweetScrollHint{font-size:11px;color:#9e9e9e;margin-top:4px}
+
+
+@media (max-width: 640px){
+  .selectionToolbar .fieldRow{display:grid;grid-template-columns:1fr}
+}
+
+@media (max-width: 640px){
+  .mediaGrid{grid-template-columns:1fr}
+  .mediaControls{display:grid;grid-template-columns:1fr}
+  .mediaControls > *{width:100%}
+  .imageModal{padding:10px}
+  .imageModalClose{width:48px;height:48px;font-size:26px}
+  .imageModalNav{width:46px;height:46px;font-size:24px}
+  .imageModalFooter{width:100%}
+}
+
+@media (max-width: 640px){
+  body{padding:8px}
+  .grid{grid-template-columns:1fr !important}
+  .floatingNav{right:6px}
+  .floatingNavToggle{width:40px;height:40px}
+  .floatingNavBtn{width:46px;height:46px;font-size:20px}
+  input,button,select,textarea{width:100%;margin:3px 0}
+  .topbar{display:grid;grid-template-columns:1fr}
+  .topbar > *{width:100%}
+  .inlineGroup label{display:inline-flex;align-items:center;gap:4px}
+  .attrManageTag button{width:auto}
+  .priceRow{display:grid;grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<h2>同人イベント管理 ver46</h2>
+
+<div class="topbar">
+  <select id="eventSelect" onchange="switchEvent()"></select>
+  <input id="newEvent" placeholder="イベント追加">
+  <button onclick="addEvent()">追加</button>
+  <button type="button" onclick="renameEvent()">イベント名変更</button>
+  <button type="button" class="deleteBtn" onclick="deleteEvent()">イベント削除</button>
+  <input id="search" placeholder="検索" oninput="render()">
+</div>
+
+<hr>
+
+<div class="quickAdd">
+  <div class="quickAddTitle">投稿URLをまとめて追加（X / pictBLand / pixiv）</div>
+  <div id="urlInputList" class="urlInputList"></div>
+  <div class="urlAddControls">
+    <button type="button" onclick="addUrlInputRow()">＋</button>
+    <button type="button" onclick="addFromURL()">URL追加</button>
+  </div>
+  <div class="urlHelpText">初期表示は3件分です。＋ボタンで1件ずつ追加できます。最大15件まで追加可能です。X / pictBLand / pixiv のURLを登録できます。Xのみ埋め込み表示に対応します。</div>
+</div>
+
+<div class="topbar">
+  <select id="hallFilter" onchange="render()">
+    <option value="">全ホール</option>
+    <option value="西1">西1</option>
+    <option value="西2">西2</option>
+    <option value="西3">西3</option>
+    <option value="西4">西4</option>
+    <option value="南1">南1</option>
+    <option value="南2">南2</option>
+  </select>
+
+  <select id="goodsFilter" onchange="render()">
+    <option value="">全購入品目</option>
+    <option value="漫画">漫画</option>
+    <option value="イラスト">イラスト</option>
+    <option value="小説">小説</option>
+    <option value="グッズ">グッズ</option>
+    <option value="セット">セット</option>
+  </select>
+
+  <select id="attrFilter" onchange="render()">
+    <option value="">全属性</option>
+  </select>
+
+  <select id="priorityFilter" onchange="render()">
+    <option value="">全優先順位</option>
+    <option value="must">絶対に買う</option>
+    <option value="maybe">余裕があれば</option>
+    <option value="none">未設定</option>
+  </select>
+
+  <select id="sortMode" onchange="render()">
+    <option value="">並び替えなし</option>
+    <option value="priority">優先順位順</option>
+    <option value="goods">購入品目順</option>
+    <option value="attr">属性順</option>
+    <option value="place">配置順</option>
+    <option value="priceAsc">価格が安い順</option>
+    <option value="priceDesc">価格が高い順</option>
+    <option value="boughtFirst">購入済み順</option>
+    <option value="unboughtFirst">未購入順</option>
+  </select>
+</div>
+
+<div class="cardColumnToolbar">
+  <div class="fieldRow">
+    <label for="cardColumnCount">カード表示列数</label>
+    <select id="cardColumnCount" onchange="updateCardColumnCount(this.value)">
+      <option value="1">1列</option>
+      <option value="2" selected>2列</option>
+      <option value="3">3列</option>
+      <option value="4">4列</option>
+      <option value="5">5列</option>
+    </select>
+    <span class="helperText">初期値は2列です。iPhoneの狭い画面では自動で1列表示を維持します。</span>
+  </div>
+</div>
+
+<div class="manageSection" data-section-id="attrManage" data-default-collapsed="false">
+  <button type="button" class="manageSectionHead" onclick="toggleManageSection(this.closest('manageSection'))" aria-expanded="true">
+    <span class="manageSectionHeadLabel">属性タグ管理</span>
+    <span class="manageSectionArrow">▾</span>
+  </button>
+  <div class="manageSectionBody">
+    <div class="attrManage">
+      <div class="attrManageHead">属性タグ管理</div>
+  <div class="fieldRow">
+    <input id="globalAttrInput" placeholder="属性タグを追加">
+    <button onclick="addGlobalAttr()">属性タグ追加</button>
+    <select id="attrDeleteSelect">
+      <option value="">削除する属性タグを選択</option>
+    </select>
+    <button class="deleteBtn" onclick="deleteGlobalAttrBySelect()">選択タグを削除</button>
+  </div>
+  <div class="helperText">ここで追加した属性タグは全体ソート・全体フィルタ候補として保持されます。削除すると、全イベント内の同じ属性タグもまとめて外れます。</div>
+  <div id="attrManageList" class="attrManageList"></div>
+</div>
+  </div>
+</div>
+
+<div class="manageSection" data-section-id="displayToolbar" data-default-collapsed="false">
+  <button type="button" class="manageSectionHead" onclick="toggleManageSection(this.closest('manageSection'))" aria-expanded="true">
+    <span class="manageSectionHeadLabel">表示形態の一括変更</span>
+    <span class="manageSectionArrow">▾</span>
+  </button>
+  <div class="manageSectionBody">
+<div class="selectionToolbar">
+  <div class="selectionToolbarHead">表示形態の一括変更</div>
+  <div class="fieldRow">
+    <button type="button" onclick="selectAllCards()">チェックボックス全選択</button>
+    <button type="button" onclick="clearAllCardSelections()">チェックボックス全解除</button>
+    <button type="button" onclick="toggleSelectedDisplayModes()">選択項目を省略⇔通常</button>
+    <button type="button" onclick="expandAllVisibleCompact()">表示中の省略形態をすべて通常形態にする</button>
+    <button type="button" onclick="compactAllVisibleFull()">表示中の通常形態をすべて省略形態にする</button>
+    <button type="button" class="smallBtn" onclick="clearSelection()">選択解除</button>
+  </div>
+  <div class="helperText">各カード左上のチェックボックスで複数選択できます。省略表示でも検索・ソート対象はそのままです。</div>
+</div>
+  </div>
+</div>
+
+<div class="manageSection" data-section-id="bulkToolbar" data-default-collapsed="false">
+  <button type="button" class="manageSectionHead" onclick="toggleManageSection(this.closest('manageSection'))" aria-expanded="true">
+    <span class="manageSectionHeadLabel">選択項目への一括追加 / 一括解除 / 一括削除</span>
+    <span class="manageSectionArrow">▾</span>
+  </button>
+  <div class="manageSectionBody">
+<div class="selectionToolbar">
+  <div class="selectionToolbarHead">選択項目への一括追加 / 一括解除</div>
+  <div class="sectionTitle">購入品目を追加 / 解除</div>
+  <div class="compactChecks">
+    <label><input type="checkbox" id="bulkGoodsManga">漫画</label>
+    <label><input type="checkbox" id="bulkGoodsIllust">イラスト</label>
+    <label><input type="checkbox" id="bulkGoodsNovel">小説</label>
+    <label><input type="checkbox" id="bulkGoodsGoods">グッズ</label>
+    <label><input type="checkbox" id="bulkGoodsSet">セット</label>
+    <button type="button" onclick="applyBulkGoods()">選択項目に購入品目を追加</button>
+    <button type="button" onclick="removeBulkGoods()">選択項目から購入品目を解除</button>
+  </div>
+  <div class="sectionTitle">優先順位を設定 / 解除</div>
+  <div class="fieldRow">
+    <select id="bulkPriority">
+      <option value="">優先順位を選択</option>
+      <option value="must">絶対に買う</option>
+      <option value="maybe">余裕があれば</option>
+      <option value="none">未設定</option>
+    </select>
+    <button type="button" onclick="applyBulkPriority()">選択項目に優先順位を設定</button>
+    <button type="button" onclick="clearBulkPriority()">選択項目の優先順位を解除</button>
+  </div>
+  <div class="sectionTitle">属性を追加 / 解除</div>
+  <div class="fieldRow">
+    <input id="bulkAttrInput" placeholder="属性（カンマ区切りで複数可）">
+    <button type="button" onclick="applyBulkAttrs()">選択項目に属性を追加</button>
+    <button type="button" onclick="removeBulkAttrs()">選択項目から属性を解除</button>
+  </div>
+  <div class="fieldRow">
+    <button type="button" class="bulkDeleteBtn" onclick="deleteSelectedCards()">一括カード削除</button>
+  </div>
+  <div class="helperText">左上のチェックボックスで選択した情報に対して、購入品目・優先順位・属性の追加と解除をまとめて行えます。カード削除は確認後に実行されます。</div>
+</div>
+  </div>
+</div>
+
+<h3>合計金額 ¥<span id="total">0</span></h3>
+<div id="list" class="grid"></div>
+
+<div id="imageModal" class="imageModal" aria-hidden="true">
+  <div class="imageModalInner">
+    <button type="button" class="imageModalClose" onclick="closeImageModal()" aria-label="閉じる">×</button>
+    <div class="imageModalViewport">
+      <button type="button" class="imageModalNav" onclick="moveModalImage(-1)" aria-label="前の画像">‹</button>
+      <div class="imageModalFigureWrap">
+        <div id="imageModalFigure" class="imageModalFigure">
+          <img id="imageModalImg" src="" alt="拡大画像">
+        </div>
+      </div>
+      <button type="button" class="imageModalNav" onclick="moveModalImage(1)" aria-label="次の画像">›</button>
+    </div>
+    <div class="imageModalFooter">
+      <div id="imageModalMeta" class="imageModalMeta"></div>
+      <div class="imageModalSliderWrap">
+        <div class="imageModalSliderRow">
+          <span>30%</span>
+          <input id="imageModalSize" type="range" min="0" max="100" step="5" value="60" list="modalSizeTicks" oninput="updateImageModalSize(this.value)">
+          <span>90%</span>
+          <span id="imageModalSizeValue" class="imageModalSliderValue">66%</span>
+        </div>
+        <div class="imageModalMarks">
+          <span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span>
+        </div>
+      </div>
+      <div class="imageModalActionRow">
+        <button type="button" class="smallBtn" onclick="triggerModalAddPicker()">画像追加</button>
+        <button type="button" class="smallBtn" onclick="triggerModalReplacePicker()">画像変更</button>
+        <button type="button" class="smallBtn resetPriceBtn" onclick="removeCurrentModalImage()">画像削除</button>
+      </div>
+      <div class="imageModalSwipeHint">PCは左右ドラッグ、iPhoneは左右スワイプでも切り替えできます</div>
+      <input id="modalAddImageInput" class="hiddenModalFileInput" type="file" accept="image/*" multiple onchange="handleModalAddInput(this)">
+      <input id="modalReplaceImageInput" class="hiddenModalFileInput" type="file" accept="image/*" onchange="handleModalReplaceInput(this)">
+    </div>
+  </div>
+</div>
+<datalist id="modalSizeTicks">
+  <option value="0"></option><option value="10"></option><option value="20"></option><option value="30"></option><option value="40"></option>
+  <option value="50"></option><option value="60"></option><option value="70"></option><option value="80"></option><option value="90"></option><option value="100"></option>
+</datalist>
+
+<div id="floatingNav" class="floatingNav">
+  <button type="button" id="floatingNavToggle" class="floatingNavToggle" onclick="toggleFloatingNav()" aria-label="移動ボタンの表示切替">❯</button>
+  <div class="floatingNavInner">
+    <button type="button" class="floatingNavBtn" onclick="scrollToPageTop()" aria-label="一番上へ移動">↑</button>
+    <button type="button" class="floatingNavBtn" onclick="scrollToPageBottom()" aria-label="一番下へ移動">↓</button>
+  </div>
+</div>
+
+<script>
+let events = JSON.parse(localStorage.getItem("doujinEvents") || "{}");
+let attributes = JSON.parse(localStorage.getItem("doujinAttributes") || "[]");
+let currentEvent = localStorage.getItem("currentEvent") || "イベント";
+if(!events[currentEvent]) events[currentEvent] = [];
+let data = events[currentEvent];
+
+const GOODS_ORDER = ["グッズ","セット","漫画","イラスト","小説"];
+const PRIORITY_ORDER = { must: 0, maybe: 1, none: 2, "": 2, undefined: 2, null: 2 };
+const PRIORITY_LABEL = { must: "絶対に買う", maybe: "余裕があれば", none: "未設定" };
+const MAX_IMAGES = 10;
+const IMAGE_HISTORY_LIMIT = 5;
+const IMAGE_DB_NAME = 'doujinEventManagerImageDB';
+const IMAGE_DB_VERSION = 1;
+const IMAGE_STORE_NAME = 'images';
+
+const imageModalState = {
+  open: false,
+  itemIndex: -1,
+  imageIndex: 0,
+  sliderValue: 60
+};
+let twitterScriptRequested = false;
+let twitterEmbedNonce = 0;
+let imageDbPromise = null;
+const imageUrlCache = new Map();
+const imageLoadPromises = new Map();
+let imageGcTimer = null;
+let metadataSaveErrorShown = false;
+const selectedItemIds = new Set();
+let lastRenderedIndices = [];
+const imageReorderState = {
+  active:false,
+  itemIndex:-1,
+  pointerId:null,
+  draggedEl:null,
+  galleryEl:null,
+  sourceIdentity:''
+};
+const cardReorderState = {
+  active:false,
+  pointerId:null,
+  draggedEl:null,
+  listEl:null,
+  placeholderEl:null,
+  draggedUids:[],
+  sourceUid:''
+};
+const modalSwipeState = {
+  active:false,
+  pointerId:null,
+  startX:0,
+  startY:0,
+  moved:false
+};
+let cardColumnCount = Math.min(5, Math.max(1, Number(localStorage.getItem('doujinCardColumnCount') || '2') || 2));
+let floatingNavHidden = localStorage.getItem('doujinFloatingNavHidden') === 'true';
+
+function safeArr(v){ return Array.isArray(v) ? v : []; }
+function safeStr(v){ return v == null ? "" : String(v); }
+function cloneImages(images){
+  return safeArr(images).map(img=>({
+    id: safeStr(img && img.id),
+    name: safeStr(img && img.name),
+    legacyDataUrl: safeStr(img && img.legacyDataUrl)
+  })).filter(img=>img.id || img.legacyDataUrl);
+}
+function normalizePrice(value){
+  if(value === "" || value == null) return 0;
+  const num = Number(value);
+  if(!Number.isFinite(num) || num < 0) return 0;
+  return Math.floor(num);
+}
+function sanitizeNumberInput(el){
+  if(!el) return;
+  if(el.value === "") return;
+  el.value = String(normalizePrice(el.value));
+}
+function preventNegativeNumberInput(event){
+  if(event.key === "-" || event.key === "Minus" || event.key === "Subtract") event.preventDefault();
+}
+function resetQuickPrice(){
+  const el = document.getElementById("quickPrice");
+  el.value = 0;
+}
+function resetItemPrice(index){
+  data[index].price = 0;
+  saveMetadata();
+  render();
+}
+function togglePurchaseState(index){
+  if(!data[index]) return;
+  data[index].buy = !data[index].buy;
+  if(data[index].buy){
+    data[index].displayMode = 'compact';
+  }
+  saveMetadata();
+  render();
+}
+function getPurchaseTagHTML(item){
+  return item && item.buy ? '<span class="tag purchaseTag">購入済み</span>' : '';
+}
+function getBuySortValue(item, boughtFirst){
+  return boughtFirst ? (item && item.buy ? 0 : 1) : (item && item.buy ? 1 : 0);
+}
+function updateMediaVisibility(index, target, value){
+  if(target === "tweet") data[index].showTweet = value;
+  if(target === "image") data[index].showImage = value;
+  saveMetadata();
+  render();
+}
+function isItemSelected(item){ return !!(item && item.uid && selectedItemIds.has(item.uid)); }
+function toggleItemSelection(uid, checked){
+  if(!uid) return;
+  if(checked) selectedItemIds.add(uid);
+  else selectedItemIds.delete(uid);
+}
+function clearSelection(){
+  selectedItemIds.clear();
+  render();
+}
+function selectAllCards(){
+  data.forEach(item=>{
+    if(item && item.uid) selectedItemIds.add(item.uid);
+  });
+  render();
+}
+function clearAllCardSelections(){
+  selectedItemIds.clear();
+  render();
+}
+
+function getSelectedIndices(){
+  const indices = [];
+  data.forEach((item,index)=>{
+    if(item && item.uid && selectedItemIds.has(item.uid)) indices.push(index);
+  });
+  return indices;
+}
+function getBulkGoods(){
+  const arr = [];
+  if(document.getElementById('bulkGoodsManga').checked) arr.push('漫画');
+  if(document.getElementById('bulkGoodsIllust').checked) arr.push('イラスト');
+  if(document.getElementById('bulkGoodsNovel').checked) arr.push('小説');
+  if(document.getElementById('bulkGoodsGoods').checked) arr.push('グッズ');
+  if(document.getElementById('bulkGoodsSet').checked) arr.push('セット');
+  return arr;
+}
+function clearBulkGoodsChecks(){
+  document.getElementById('bulkGoodsManga').checked=false;
+  document.getElementById('bulkGoodsIllust').checked=false;
+  document.getElementById('bulkGoodsNovel').checked=false;
+  document.getElementById('bulkGoodsGoods').checked=false;
+  document.getElementById('bulkGoodsSet').checked=false;
+}
+function updateAttrFromSelect(index, value){
+  value = safeStr(value).trim();
+  if(!value) return;
+  let arr=safeArr(data[index].attrs);
+  if(!arr.includes(value)) arr.push(value);
+  data[index].attrs=arr;
+  ensureAttributes([value]);
+  saveMetadata();
+  render();
+}
+function applyBulkGoods(){
+  const indices = getSelectedIndices();
+  const goodsToAdd = getBulkGoods();
+  if(!indices.length || !goodsToAdd.length) return;
+  indices.forEach(index=>{
+    let arr = safeArr(data[index].goods);
+    goodsToAdd.forEach(goods=>{ if(!arr.includes(goods)) arr.push(goods); });
+    data[index].goods = arr;
+  });
+  clearBulkGoodsChecks();
+  saveMetadata();
+  render();
+}
+function applyBulkPriority(){
+  const indices = getSelectedIndices();
+  const value = document.getElementById('bulkPriority').value;
+  if(!indices.length || !value) return;
+  indices.forEach(index=>{ data[index].priority = value; });
+  document.getElementById('bulkPriority').value='';
+  saveMetadata();
+  render();
+}
+function applyBulkAttrs(){
+  const indices = getSelectedIndices();
+  const attrs = parseAttrInput(document.getElementById('bulkAttrInput').value);
+  if(!indices.length || !attrs.length) return;
+  ensureAttributes(attrs);
+  indices.forEach(index=>{
+    let arr = safeArr(data[index].attrs);
+    attrs.forEach(attr=>{ if(!arr.includes(attr)) arr.push(attr); });
+    data[index].attrs = arr;
+  });
+  document.getElementById('bulkAttrInput').value='';
+  saveMetadata();
+  render();
+}
+function removeBulkGoods(){
+  const indices = getSelectedIndices();
+  const goodsToRemove = getBulkGoods();
+  if(!indices.length || !goodsToRemove.length) return;
+  indices.forEach(index=>{
+    data[index].goods = safeArr(data[index].goods).filter(goods=>!goodsToRemove.includes(goods));
+  });
+  clearBulkGoodsChecks();
+  saveMetadata();
+  render();
+}
+function clearBulkPriority(){
+  const indices = getSelectedIndices();
+  if(!indices.length) return;
+  indices.forEach(index=>{ data[index].priority = 'none'; });
+  document.getElementById('bulkPriority').value='';
+  saveMetadata();
+  render();
+}
+function removeBulkAttrs(){
+  const indices = getSelectedIndices();
+  const attrs = parseAttrInput(document.getElementById('bulkAttrInput').value);
+  if(!indices.length || !attrs.length) return;
+  indices.forEach(index=>{
+    data[index].attrs = safeArr(data[index].attrs).filter(attr=>!attrs.includes(attr));
+  });
+  document.getElementById('bulkAttrInput').value='';
+  saveMetadata();
+  render();
+}
+function deleteSelectedCards(){
+  const indices = getSelectedIndices();
+  if(!indices.length) return;
+  if(!confirm('本当に選択したすべてのカードを削除しますか？')) return;
+  const deleteUidSet = new Set(indices.map(index=>data[index] && data[index].uid).filter(Boolean));
+  data = data.filter(item=>!(item && item.uid && deleteUidSet.has(item.uid)));
+  deleteUidSet.forEach(uid=>selectedItemIds.delete(uid));
+  events[currentEvent] = data;
+  if(imageModalState.open) closeImageModal();
+  saveMetadata();
+  render();
+  scheduleImageGarbageCollect();
+}
+function setItemDisplayMode(index, mode){
+  if(!data[index]) return;
+  data[index].displayMode = mode === 'compact' ? 'compact' : 'full';
+  saveMetadata();
+  render();
+}
+function toggleSelectedDisplayModes(){
+  let changed = false;
+  data.forEach(item=>{
+    if(item && item.uid && selectedItemIds.has(item.uid)){
+      item.displayMode = item.displayMode === 'compact' ? 'full' : 'compact';
+      changed = true;
+    }
+  });
+  if(changed){
+    saveMetadata();
+    render();
+  }
+}
+function setVisibleDisplayModeByCurrentRender(fromMode, toMode){
+  let changed = false;
+  lastRenderedIndices.forEach(index=>{
+    if(data[index] && data[index].displayMode === fromMode){
+      data[index].displayMode = toMode;
+      changed = true;
+    }
+  });
+  if(changed){
+    saveMetadata();
+    render();
+  }
+}
+function expandAllVisibleCompact(){ setVisibleDisplayModeByCurrentRender('compact', 'full'); }
+function compactAllVisibleFull(){ setVisibleDisplayModeByCurrentRender('full', 'compact'); }
+function escapeHtml(str){
+  return safeStr(str)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/\"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+}
+function escJs(str){ return safeStr(str).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+function generateItemId(){ return `item_${Date.now()}_${Math.random().toString(36).slice(2,10)}`; }
+
+function applyCardColumnCount(){
+  const root = document.documentElement;
+  root.style.setProperty('--card-columns', String(cardColumnCount));
+  const select = document.getElementById('cardColumnCount');
+  if(select) select.value = String(cardColumnCount);
+  localStorage.setItem('doujinCardColumnCount', String(cardColumnCount));
+}
+function updateCardColumnCount(value){
+  const num = Math.min(5, Math.max(1, Number(value) || 2));
+  cardColumnCount = num;
+  applyCardColumnCount();
+  render();
+}
+function applyFloatingNavState(){
+  const nav = document.getElementById('floatingNav');
+  const toggle = document.getElementById('floatingNavToggle');
+  if(!nav || !toggle) return;
+  nav.classList.toggle('is-hidden', !!floatingNavHidden);
+  toggle.textContent = floatingNavHidden ? '❮' : '❯';
+  toggle.setAttribute('aria-label', floatingNavHidden ? '移動ボタンを再表示' : '移動ボタンを隠す');
+  localStorage.setItem('doujinFloatingNavHidden', String(floatingNavHidden));
+}
+function toggleFloatingNav(){
+  floatingNavHidden = !floatingNavHidden;
+  applyFloatingNavState();
+}
+function scrollToPageTop(){
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function scrollToPageBottom(){
+  const target = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+  window.scrollTo({top:target, behavior:'smooth'});
+}
+function updateTweetScrollSlider(index){
+  const wrap = document.getElementById(`tweetScrollWrap-${index}`);
+  const range = document.getElementById(`tweetScrollRange-${index}`);
+  if(!wrap || !range) return;
+  const max = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+  range.max = String(max);
+  range.value = String(Math.min(max, wrap.scrollLeft || 0));
+  range.disabled = max <= 0;
+}
+function syncTweetScrollFromRange(index, value){
+  const wrap = document.getElementById(`tweetScrollWrap-${index}`);
+  if(!wrap) return;
+  wrap.scrollLeft = Number(value || 0);
+}
+function syncTweetScrollFromWrap(index){
+  const wrap = document.getElementById(`tweetScrollWrap-${index}`);
+  const range = document.getElementById(`tweetScrollRange-${index}`);
+  if(!wrap || !range) return;
+  range.value = String(wrap.scrollLeft || 0);
+}
+function initTweetScroll(index){
+  const wrap = document.getElementById(`tweetScrollWrap-${index}`);
+  if(!wrap || wrap.dataset.scrollBound) return;
+  wrap.dataset.scrollBound = 'true';
+  wrap.addEventListener('scroll', ()=>syncTweetScrollFromWrap(index), {passive:true});
+  updateTweetScrollSlider(index);
+  setTimeout(()=>updateTweetScrollSlider(index), 300);
+  setTimeout(()=>updateTweetScrollSlider(index), 1000);
+}
+
+function getManageSectionStorageKey(sectionId){ return `doujinManageSection:${sectionId}`; }
+function applyManageSectionState(sectionEl, collapsed){
+  if(!sectionEl) return;
+  sectionEl.classList.toggle('is-collapsed', !!collapsed);
+  const button = sectionEl.querySelector('.manageSectionHead');
+  const arrow = sectionEl.querySelector('.manageSectionArrow');
+  if(button) button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  if(arrow) arrow.textContent = collapsed ? '▸' : '▾';
+}
+function initManageSections(){
+  document.querySelectorAll('.manageSection').forEach(sectionEl=>{
+    const sectionId = safeStr(sectionEl.dataset.sectionId);
+    const saved = localStorage.getItem(getManageSectionStorageKey(sectionId));
+    const defaultCollapsed = sectionEl.dataset.defaultCollapsed === 'true';
+    const collapsed = saved == null ? defaultCollapsed : saved === 'true';
+    applyManageSectionState(sectionEl, collapsed);
+    const head = sectionEl.querySelector('.manageSectionHead');
+    if(head && !head.dataset.toggleBound){
+      head.dataset.toggleBound = 'true';
+      head.addEventListener('click', ()=>toggleManageSection(sectionEl));
+    }
+  });
+}
+function toggleManageSection(sectionEl){
+  if(!sectionEl) return;
+  const collapsed = !sectionEl.classList.contains('is-collapsed');
+  applyManageSectionState(sectionEl, collapsed);
+  const sectionId = safeStr(sectionEl.dataset.sectionId);
+  if(sectionId) localStorage.setItem(getManageSectionStorageKey(sectionId), String(collapsed));
+}
+function normalizeUrlForOpen(url){
+  const value = safeStr(url).trim();
+  if(!value) return '';
+  if(/^https?:\/\//i.test(value)) return value;
+  if(/^(x\.com|twitter\.com|www\.x\.com|www\.twitter\.com|pixiv\.net|www\.pixiv\.net|pictbland\.net|www\.pictbland\.net)\//i.test(value)) return 'https://' + value;
+  return value;
+}
+function canOpenCardUrl(url){
+  const normalized = normalizeUrlForOpen(url);
+  return /^https?:\/\//i.test(normalized);
+}
+function openCardUrl(url, event){
+  if(event){
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const normalized = normalizeUrlForOpen(url);
+  if(!/^https?:\/\//i.test(normalized)) return;
+  window.open(normalized, '_blank', 'noopener,noreferrer');
+}
+function buildCardUrlLink(url){
+  const normalized = normalizeUrlForOpen(url);
+  if(!canOpenCardUrl(url)) return '';
+  return `<div class="cardUrlRow"><a class="cardUrlLink" href="${escapeHtml(normalized)}" target="_blank" rel="noopener noreferrer" onclick="openCardUrl('${escJs(normalized)}', event)">URLを開く</a><span class="cardUrlHint">登録URLへ移動</span></div>`;
+}
+
+function getItemByUid(uid){
+  return data.find(item=>item && item.uid === uid) || null;
+}
+function startCardReorder(uid, sourceEl){
+  const draggedEl = sourceEl && sourceEl.closest('.card');
+  const listEl = document.getElementById('list');
+  if(!draggedEl || !listEl || !uid) return false;
+  const item = getItemByUid(uid);
+  if(!item) return false;
+  const draggedUids = selectedItemIds.has(uid)
+    ? Array.from(listEl.querySelectorAll('.card[data-uid]')).map(el=>el.dataset.uid).filter(cardUid=>selectedItemIds.has(cardUid))
+    : [uid];
+  if(!draggedUids.length) return false;
+  cardReorderState.active = true;
+  cardReorderState.draggedEl = draggedEl;
+  cardReorderState.listEl = listEl;
+  cardReorderState.draggedUids = draggedUids;
+  cardReorderState.sourceUid = uid;
+  let placeholder = document.getElementById('cardDropPlaceholder');
+  if(!placeholder){
+    placeholder = document.createElement('div');
+    placeholder.id = 'cardDropPlaceholder';
+    placeholder.className = 'cardDropPlaceholder';
+  }
+  placeholder.style.minHeight = Math.max(64, draggedEl.offsetHeight) + 'px';
+  cardReorderState.placeholderEl = placeholder;
+  draggedUids.forEach(groupUid=>{
+    const el = listEl.querySelector(`.card[data-uid="${CSS.escape(groupUid)}"]`);
+    if(el) el.classList.add('dragging');
+  });
+  return true;
+}
+function previewCardReorder(clientX, clientY){
+  if(!cardReorderState.active || !cardReorderState.listEl || !cardReorderState.placeholderEl) return;
+  const el = document.elementFromPoint(clientX, clientY);
+  const targetCard = el && el.closest('.card[data-uid]');
+  const listEl = cardReorderState.listEl;
+  const placeholder = cardReorderState.placeholderEl;
+  const draggedSet = new Set(cardReorderState.draggedUids);
+  if(!targetCard || draggedSet.has(targetCard.dataset.uid)){
+    if(!placeholder.parentNode) listEl.appendChild(placeholder);
+    return;
+  }
+  const rect = targetCard.getBoundingClientRect();
+  const before = clientY < rect.top + rect.height / 2;
+  listEl.insertBefore(placeholder, before ? targetCard : targetCard.nextElementSibling);
+}
+function commitCardReorder(){
+  const state = cardReorderState;
+  const placeholder = state.placeholderEl;
+  const listEl = state.listEl;
+  const draggedUids = state.draggedUids.slice();
+  if(!listEl || !placeholder || !draggedUids.length) return false;
+  const groupItems = draggedUids.map(uid=>getItemByUid(uid)).filter(Boolean);
+  if(!groupItems.length) return false;
+  const remaining = data.filter(item=>item && !draggedUids.includes(item.uid));
+  const visibleRemaining = Array.from(listEl.querySelectorAll('.card[data-uid]')).map(el=>el.dataset.uid).filter(uid=>!draggedUids.includes(uid));
+  const nextSibling = placeholder.nextElementSibling && placeholder.nextElementSibling.matches('.card[data-uid]') ? placeholder.nextElementSibling.dataset.uid : '';
+  let insertIndex = remaining.length;
+  if(nextSibling){
+    const idx = remaining.findIndex(item=>item && item.uid === nextSibling);
+    insertIndex = idx >= 0 ? idx : remaining.length;
+  }else{
+    const prev = placeholder.previousElementSibling && placeholder.previousElementSibling.matches('.card[data-uid]') ? placeholder.previousElementSibling.dataset.uid : '';
+    if(prev){
+      const idx = remaining.findIndex(item=>item && item.uid === prev);
+      insertIndex = idx >= 0 ? idx + 1 : remaining.length;
+    }else{
+      insertIndex = 0;
+    }
+  }
+  data = remaining.slice(0, insertIndex).concat(groupItems, remaining.slice(insertIndex));
+  events[currentEvent] = data;
+  return true;
+}
+function finishCardReorder(cancel=false){
+  if(!cardReorderState.active) return;
+  const draggedUids = cardReorderState.draggedUids.slice();
+  const placeholder = cardReorderState.placeholderEl;
+  const didChange = !cancel && commitCardReorder();
+  draggedUids.forEach(groupUid=>{
+    const el = document.querySelector(`.card[data-uid="${CSS.escape(groupUid)}"]`);
+    if(el) el.classList.remove('dragging');
+  });
+  if(placeholder && placeholder.parentNode) placeholder.remove();
+  cardReorderState.active = false;
+  cardReorderState.pointerId = null;
+  cardReorderState.draggedEl = null;
+  cardReorderState.listEl = null;
+  cardReorderState.placeholderEl = null;
+  cardReorderState.draggedUids = [];
+  cardReorderState.sourceUid = '';
+  if(didChange) saveMetadata();
+  render();
+}
+function handleCardDragStart(event, uid){
+  if(!startCardReorder(uid, event.currentTarget)) return;
+  if(event.dataTransfer){
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', uid);
+  }
+}
+function handleCardDragOver(event){
+  if(!cardReorderState.active) return;
+  event.preventDefault();
+  if(event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  previewCardReorder(event.clientX, event.clientY);
+}
+function handleCardDrop(event){
+  if(!cardReorderState.active) return;
+  event.preventDefault();
+  previewCardReorder(event.clientX, event.clientY);
+  finishCardReorder(false);
+}
+function handleCardDragEnd(){
+  finishCardReorder(false);
+}
+function handleCardPointerDown(event, uid){
+  if(event.pointerType === 'mouse') return;
+  if(!startCardReorder(uid, event.currentTarget)) return;
+  cardReorderState.pointerId = event.pointerId;
+  if(event.currentTarget.setPointerCapture){
+    try{ event.currentTarget.setPointerCapture(event.pointerId); }catch(err){}
+  }
+  event.preventDefault();
+}
+function handleCardPointerMove(event){
+  if(!cardReorderState.active || cardReorderState.pointerId !== event.pointerId) return;
+  previewCardReorder(event.clientX, event.clientY);
+  event.preventDefault();
+}
+function handleCardPointerUp(event){
+  if(!cardReorderState.active || cardReorderState.pointerId !== event.pointerId) return;
+  previewCardReorder(event.clientX, event.clientY);
+  finishCardReorder(false);
+  event.preventDefault();
+}
+function handleCardPointerCancel(event){
+  if(!cardReorderState.active || cardReorderState.pointerId !== event.pointerId) return;
+  finishCardReorder(true);
+}
+function insertItemImagesAt(index, insertPos, files, focusInserted){
+  readImageFiles(files, async results=>{
+    if(!results.length) return;
+    ensureImageRefs(index);
+    const remain = Math.max(0, MAX_IMAGES - data[index].images.length);
+    if(remain <= 0){
+      alert('画像は最大10枚までです。');
+      return;
+    }
+    pushImageHistory(index);
+    const addList = results.slice(0, remain).map(result=>{
+      const id = generateImageId();
+      setCachedImageUrl(id, result.previewUrl);
+      return { id, name: result.name, legacyDataUrl:'', _blob: result.blob };
+    });
+    const refs = addList.map(({id,name,legacyDataUrl})=>({id,name,legacyDataUrl}));
+    const pos = Math.max(0, Math.min(insertPos, data[index].images.length));
+    data[index].images.splice(pos, 0, ...refs);
+    data[index].imageData = '';
+    data[index].imageName = '';
+    if(results.length > remain) alert('画像は最大10枚までです。追加できた分のみ保存しました。');
+    if(data[index].images.length) data[index].showImage = 'show';
+    if(focusInserted){
+      imageModalState.open = true;
+      imageModalState.itemIndex = index;
+      imageModalState.imageIndex = pos;
+    }
+    saveMetadata();
+    render();
+    try{
+      await Promise.all(addList.map(ref=>persistImageRecord(ref, ref._blob)));
+      scheduleImageGarbageCollect();
+    }catch(err){
+      console.error('image insert save error', err);
+      alert('画像の保存に失敗しました。IndexedDBの容量やブラウザ設定をご確認ください。');
+    }
+  });
+}
+function insertItemImagesAfterCurrent(index, imageIndex, files){
+  ensureImageRefs(index);
+  const len = safeArr(data[index].images).length;
+  const insertPos = len && imageIndex >= len - 1 ? 0 : imageIndex + 1;
+  insertItemImagesAt(index, insertPos, files, true);
+}
+function triggerModalAddPicker(){
+  const input = document.getElementById('modalAddImageInput');
+  if(input) input.click();
+}
+function triggerModalReplacePicker(){
+  const input = document.getElementById('modalReplaceImageInput');
+  if(input) input.click();
+}
+function handleModalAddInput(input){
+  const files = input && input.files ? input.files : null;
+  if(!files || !files.length || imageModalState.itemIndex < 0) return;
+  insertItemImagesAfterCurrent(imageModalState.itemIndex, imageModalState.imageIndex, files);
+  input.value = '';
+}
+function handleModalReplaceInput(input){
+  const file = input && input.files && input.files[0];
+  if(!file || imageModalState.itemIndex < 0) return;
+  replaceItemImage(imageModalState.itemIndex, imageModalState.imageIndex, file);
+  input.value = '';
+}
+function removeCurrentModalImage(){
+  if(imageModalState.itemIndex < 0) return;
+  removeItemImageAt(imageModalState.itemIndex, imageModalState.imageIndex);
+}
+function handleModalSwipePointerDown(event){
+  const target = event.target;
+  if(target.closest('button') || target.closest('input') || target.closest('a')) return;
+  modalSwipeState.active = true;
+  modalSwipeState.pointerId = event.pointerId;
+  modalSwipeState.startX = event.clientX;
+  modalSwipeState.startY = event.clientY;
+  modalSwipeState.moved = false;
+}
+function handleModalSwipePointerMove(event){
+  if(!modalSwipeState.active || modalSwipeState.pointerId !== event.pointerId) return;
+  const dx = event.clientX - modalSwipeState.startX;
+  const dy = event.clientY - modalSwipeState.startY;
+  if(Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) + 10){
+    moveModalImage(dx < 0 ? 1 : -1);
+    modalSwipeState.active = false;
+    modalSwipeState.moved = true;
+    event.preventDefault();
+  }
+}
+function handleModalSwipePointerUp(event){
+  if(modalSwipeState.pointerId !== event.pointerId) return;
+  modalSwipeState.active = false;
+  modalSwipeState.pointerId = null;
+}
+function handleModalSwipePointerCancel(event){
+  if(modalSwipeState.pointerId !== event.pointerId) return;
+  modalSwipeState.active = false;
+  modalSwipeState.pointerId = null;
+}
+function handleImageDropZoneDragOver(event, index){
+  if(!(event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files'))) return;
+  event.preventDefault();
+  const panel = document.getElementById(`imageDropPanel-${index}`);
+  if(panel) panel.classList.add('dropActive');
+}
+function handleImageDropZoneDragLeave(index){
+  const panel = document.getElementById(`imageDropPanel-${index}`);
+  if(panel) panel.classList.remove('dropActive');
+}
+function handleImageDropZoneDrop(event, index){
+  if(!(event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length)) return;
+  event.preventDefault();
+  handleImageDropZoneDragLeave(index);
+  addItemImages(index, event.dataTransfer.files);
+}
+
+function getImageIdentity(img){
+  if(!img) return "";
+  return safeStr(img.id || img.legacyDataUrl || img.name);
+}
+function startImageReorder(itemIndex, imageIndex, sourceEl){
+  const draggedEl = sourceEl && sourceEl.closest('.imageThumbCard');
+  const galleryEl = draggedEl && draggedEl.closest('.imageGallery');
+  if(!draggedEl || !galleryEl) return false;
+  imageReorderState.active = true;
+  imageReorderState.itemIndex = itemIndex;
+  imageReorderState.draggedEl = draggedEl;
+  imageReorderState.galleryEl = galleryEl;
+  imageReorderState.sourceIdentity = getImageIdentity(data[itemIndex] && data[itemIndex].images && data[itemIndex].images[imageIndex]);
+  draggedEl.classList.add('dragging');
+  return true;
+}
+function previewImageReorder(clientX, clientY){
+  if(!imageReorderState.active || !imageReorderState.galleryEl || !imageReorderState.draggedEl) return;
+  const el = document.elementFromPoint(clientX, clientY);
+  const targetCard = el && el.closest('.imageThumbCard');
+  if(!targetCard || targetCard === imageReorderState.draggedEl) return;
+  const targetGallery = targetCard.closest('.imageGallery');
+  if(targetGallery !== imageReorderState.galleryEl) return;
+  const rect = targetCard.getBoundingClientRect();
+  const before = clientY < rect.top + rect.height / 2;
+  const referenceNode = before ? targetCard : targetCard.nextElementSibling;
+  if(referenceNode !== imageReorderState.draggedEl){
+    imageReorderState.galleryEl.insertBefore(imageReorderState.draggedEl, referenceNode);
+  }
+}
+function finishImageReorder(cancel=false){
+  if(!imageReorderState.active) return;
+  const state = { ...imageReorderState };
+  if(state.draggedEl) state.draggedEl.classList.remove('dragging');
+  imageReorderState.active = false;
+  imageReorderState.itemIndex = -1;
+  imageReorderState.pointerId = null;
+  imageReorderState.draggedEl = null;
+  imageReorderState.galleryEl = null;
+  imageReorderState.sourceIdentity = "";
+  if(cancel || !state.galleryEl || state.itemIndex < 0 || !data[state.itemIndex]){
+    render();
+    return;
+  }
+  const item = data[state.itemIndex];
+  const oldImages = safeArr(item.images);
+  const orderedIndexes = Array.from(state.galleryEl.querySelectorAll('.imageThumbCard')).map(el=>Number(el.dataset.imageIndex)).filter(n=>Number.isInteger(n) && oldImages[n]);
+  if(!orderedIndexes.length || orderedIndexes.length !== oldImages.length){
+    render();
+    return;
+  }
+  const changed = orderedIndexes.some((n,i)=>n!==i);
+  if(!changed){
+    render();
+    return;
+  }
+  const currentModalIdentity = imageModalState.open && imageModalState.itemIndex === state.itemIndex ? getImageIdentity(oldImages[imageModalState.imageIndex]) : "";
+  pushImageHistory(state.itemIndex);
+  item.images = orderedIndexes.map(i=>oldImages[i]);
+  if(currentModalIdentity){
+    const nextIndex = item.images.findIndex(img=>getImageIdentity(img) === currentModalIdentity);
+    if(nextIndex >= 0) imageModalState.imageIndex = nextIndex;
+  }
+  saveMetadata();
+  render();
+}
+function handleImageDragStart(event, itemIndex, imageIndex){
+  if(!startImageReorder(itemIndex, imageIndex, event.currentTarget)) return;
+  if(event.dataTransfer){
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", `${itemIndex}:${imageIndex}`);
+  }
+}
+function handleImageDragOver(event, itemIndex){
+  if(!imageReorderState.active || imageReorderState.itemIndex !== itemIndex) return;
+  event.preventDefault();
+  if(event.dataTransfer) event.dataTransfer.dropEffect = "move";
+  previewImageReorder(event.clientX, event.clientY);
+}
+function handleImageDrop(event, itemIndex){
+  if(!imageReorderState.active || imageReorderState.itemIndex !== itemIndex) return;
+  event.preventDefault();
+  previewImageReorder(event.clientX, event.clientY);
+  finishImageReorder(false);
+}
+function handleImageDragEnd(){
+  finishImageReorder(false);
+}
+function handleImagePointerDown(event, itemIndex, imageIndex){
+  if(event.pointerType === "mouse") return;
+  if(!startImageReorder(itemIndex, imageIndex, event.currentTarget)) return;
+  imageReorderState.pointerId = event.pointerId;
+  if(event.currentTarget.setPointerCapture){
+    try{ event.currentTarget.setPointerCapture(event.pointerId); }catch(err){}
+  }
+  event.preventDefault();
+}
+function handleImagePointerMove(event){
+  if(!imageReorderState.active || imageReorderState.pointerId !== event.pointerId) return;
+  previewImageReorder(event.clientX, event.clientY);
+  event.preventDefault();
+}
+function handleImagePointerUp(event){
+  if(!imageReorderState.active || imageReorderState.pointerId !== event.pointerId) return;
+  previewImageReorder(event.clientX, event.clientY);
+  finishImageReorder(false);
+  event.preventDefault();
+}
+function handleImagePointerCancel(event){
+  if(!imageReorderState.active || imageReorderState.pointerId !== event.pointerId) return;
+  finishImageReorder(true);
+}
+function initImageDb(){
+  if(imageDbPromise) return imageDbPromise;
+  imageDbPromise = new Promise((resolve, reject)=>{
+    if(!window.indexedDB){
+      reject(new Error('IndexedDB is not supported'));
+      return;
+    }
+    const request = indexedDB.open(IMAGE_DB_NAME, IMAGE_DB_VERSION);
+    request.onupgradeneeded = e=>{
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains(IMAGE_STORE_NAME)){
+        db.createObjectStore(IMAGE_STORE_NAME, { keyPath: 'id' });
+      }
+    };
+    request.onsuccess = ()=>resolve(request.result);
+    request.onerror = ()=>reject(request.error || new Error('Failed to open IndexedDB'));
+  }).catch(err=>{
+    console.error('indexeddb init error', err);
+    alert('画像保存用データベースを開けませんでした。ブラウザのプライベートモードや保存制限をご確認ください。');
+    throw err;
+  });
+  return imageDbPromise;
+}
+function withImageStore(mode, executor){
+  return initImageDb().then(db=>new Promise((resolve, reject)=>{
+    const tx = db.transaction(IMAGE_STORE_NAME, mode);
+    const store = tx.objectStore(IMAGE_STORE_NAME);
+    let request;
+    try{
+      request = executor(store, tx);
+    }catch(err){
+      reject(err);
+      return;
+    }
+    if(request){
+      request.onsuccess = ()=>resolve(request.result);
+      request.onerror = ()=>reject(request.error || new Error('IndexedDB request failed'));
+    }else{
+      tx.oncomplete = ()=>resolve(undefined);
+      tx.onerror = ()=>reject(tx.error || new Error('IndexedDB transaction failed'));
+      tx.onabort = ()=>reject(tx.error || new Error('IndexedDB transaction aborted'));
+    }
+  }));
+}
+function putImageBlob(id, blob, name){
+  return withImageStore('readwrite', store=>store.put({ id, blob, name: safeStr(name) }));
+}
+function getImageBlob(id){
+  return withImageStore('readonly', store=>store.get(id)).then(record=>record ? record.blob : null);
+}
+function deleteImageBlob(id){
+  return withImageStore('readwrite', store=>store.delete(id));
+}
+function getAllImageKeys(){
+  return withImageStore('readonly', store=>store.getAllKeys()).then(keys=>safeArr(keys).map(v=>safeStr(v)).filter(Boolean));
+}
+function revokeImageUrl(id){
+  if(!id) return;
+  const current = imageUrlCache.get(id);
+  if(current){
+    URL.revokeObjectURL(current);
+    imageUrlCache.delete(id);
+  }
+}
+function setCachedImageUrl(id, url){
+  if(!id || !url) return;
+  revokeImageUrl(id);
+  imageUrlCache.set(id, url);
+}
+function generateImageId(){
+  return `img_${Date.now()}_${Math.random().toString(36).slice(2,10)}`;
+}
+function dataUrlToBlob(dataUrl){
+  const parts = safeStr(dataUrl).split(',');
+  const meta = parts[0] || '';
+  const data = parts[1] || '';
+  const mimeMatch = meta.match(/data:(.*?);base64/);
+  const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+  const bin = atob(data);
+  const len = bin.length;
+  const arr = new Uint8Array(len);
+  for(let i=0;i<len;i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type:mime});
+}
+function normalizeImageRef(raw){
+  if(!raw || typeof raw !== 'object') return null;
+  const id = safeStr(raw.id);
+  const name = safeStr(raw.name);
+  const legacyDataUrl = safeStr(raw.legacyDataUrl || raw.dataUrl);
+  if(id) return {id, name, legacyDataUrl:''};
+  if(legacyDataUrl) return {id:'', name, legacyDataUrl};
+  return null;
+}
+function normalizeItem(item){
+  if(!item || typeof item !== "object") item = {};
+  item.url = safeStr(item.url);
+  item.tweetId = item.tweetId || extractTweetId(item.url);
+  item.circle = safeStr(item.circle);
+  item.author = safeStr(item.author);
+  item.hall = safeStr(item.hall);
+  item.booth = safeStr(item.booth);
+  item.price = normalizePrice(item.price);
+  item.buy = !!item.buy;
+  item.goods = safeArr(item.goods).map(v=>safeStr(v).trim()).filter(Boolean);
+  item.attrs = safeArr(item.attrs).map(v=>safeStr(v).trim()).filter(Boolean);
+  item.priority = item.priority || "none";
+  item.memo = safeStr(item.memo);
+  item.uid = safeStr(item.uid) || generateItemId();
+  item.displayMode = item.displayMode === 'compact' ? 'compact' : 'full';
+  item.imageData = safeStr(item.imageData);
+  item.imageName = safeStr(item.imageName);
+  item.images = safeArr(item.images).map(normalizeImageRef).filter(Boolean);
+  if(!item.images.length && item.imageData){
+    item.images = [{id:'', name:item.imageName || 'image', legacyDataUrl:item.imageData}];
+  }
+  item.images = item.images.slice(0,MAX_IMAGES);
+  item.imageHistoryPast = safeArr(item.imageHistoryPast).map(cloneImages).slice(-IMAGE_HISTORY_LIMIT);
+  item.imageHistoryFuture = safeArr(item.imageHistoryFuture).map(cloneImages).slice(0, IMAGE_HISTORY_LIMIT);
+  item.showTweet = item.showTweet === "hide" ? "hide" : "show";
+  item.showImage = item.showImage === "show" ? "show" : "hide";
+  return item;
+}
+function normalizeAll(){
+  Object.keys(events).forEach(name=>{
+    events[name] = safeArr(events[name]).map(normalizeItem);
+  });
+  data = events[currentEvent] = safeArr(events[currentEvent]).map(normalizeItem);
+  attributes = Array.from(new Set(safeArr(attributes).map(v=>safeStr(v).trim()).filter(Boolean)));
+}
+normalizeAll();
+
+function getReferencedImageIds(){
+  const ids = new Set();
+  Object.keys(events).forEach(eventName=>{
+    safeArr(events[eventName]).forEach(item=>{
+      safeArr(item.images).forEach(img=>{ if(img && img.id) ids.add(img.id); });
+      safeArr(item.imageHistoryPast).forEach(snapshot=>safeArr(snapshot).forEach(img=>{ if(img && img.id) ids.add(img.id); }));
+      safeArr(item.imageHistoryFuture).forEach(snapshot=>safeArr(snapshot).forEach(img=>{ if(img && img.id) ids.add(img.id); }));
+    });
+  });
+  return ids;
+}
+function scheduleImageGarbageCollect(){
+  clearTimeout(imageGcTimer);
+  imageGcTimer = setTimeout(async ()=>{
+    try{
+      const keepIds = getReferencedImageIds();
+      const allKeys = await getAllImageKeys();
+      for(const key of allKeys){
+        if(!keepIds.has(key)){
+          revokeImageUrl(key);
+          imageLoadPromises.delete(key);
+          await deleteImageBlob(key);
+        }
+      }
+    }catch(err){
+      console.error('image garbage collect error', err);
+    }
+  }, 2000);
+}
+function ensureImageRefs(index){
+  data[index].images = safeArr(data[index].images).slice(0,MAX_IMAGES).map(normalizeImageRef).filter(Boolean);
+}
+function ensureImageHistory(item){
+  item.imageHistoryPast = safeArr(item.imageHistoryPast).map(cloneImages);
+  item.imageHistoryFuture = safeArr(item.imageHistoryFuture).map(cloneImages);
+}
+function pushImageHistory(index){
+  const item = data[index];
+  ensureImageRefs(index);
+  ensureImageHistory(item);
+  item.imageHistoryPast.push(cloneImages(item.images));
+  if(item.imageHistoryPast.length > IMAGE_HISTORY_LIMIT){
+    item.imageHistoryPast = item.imageHistoryPast.slice(-IMAGE_HISTORY_LIMIT);
+  }
+  item.imageHistoryFuture = [];
+}
+function restoreImageHistoryState(index, snapshot){
+  data[index].images = cloneImages(snapshot);
+  data[index].imageData = "";
+  data[index].imageName = "";
+  data[index].showImage = data[index].images.length ? 'show' : 'hide';
+}
+function readImageFile(file, callback){
+  if(!file) return;
+  callback({
+    blob: file,
+    name: file.name || 'image',
+    previewUrl: URL.createObjectURL(file)
+  });
+}
+function readImageFiles(files, callback){
+  const fileList = Array.from(files || []).filter(Boolean);
+  if(!fileList.length){ callback([]); return; }
+  const results = fileList.map(file=>({
+    blob: file,
+    name: file.name || 'image',
+    previewUrl: URL.createObjectURL(file)
+  }));
+  callback(results);
+}
+async function persistImageRecord(ref, blob){
+  if(!ref || !ref.id || !blob) return;
+  await putImageBlob(ref.id, blob, ref.name);
+}
+function addItemImages(index, files){
+  readImageFiles(files, async results=>{
+    if(!results.length) return;
+    ensureImageRefs(index);
+    const remain = Math.max(0, MAX_IMAGES - data[index].images.length);
+    if(remain <= 0){
+      alert('画像は最大10枚までです。');
+      return;
+    }
+    pushImageHistory(index);
+    const addList = results.slice(0, remain).map(result=>{
+      const id = generateImageId();
+      setCachedImageUrl(id, result.previewUrl);
+      return { id, name: result.name, legacyDataUrl:'', _blob: result.blob };
+    });
+    data[index].images = data[index].images.concat(addList.map(({id,name,legacyDataUrl})=>({id,name,legacyDataUrl})));
+    data[index].imageData = '';
+    data[index].imageName = '';
+    if(results.length > remain){
+      alert('画像は最大10枚までです。追加できた分のみ保存しました。');
+    }
+    if(data[index].images.length) data[index].showImage = 'show';
+    saveMetadata();
+    render();
+    try{
+      await Promise.all(addList.map(ref=>persistImageRecord(ref, ref._blob)));
+      scheduleImageGarbageCollect();
+    }catch(err){
+      console.error('image add save error', err);
+      alert('画像の保存に失敗しました。IndexedDBの容量やブラウザ設定をご確認ください。');
+    }
+  });
+}
+function replaceItemImage(index, imageIndex, file){
+  readImageFile(file, async result=>{
+    ensureImageRefs(index);
+    const oldRef = data[index].images[imageIndex];
+    if(!oldRef) return;
+    pushImageHistory(index);
+    const newRef = { id: generateImageId(), name: result.name, legacyDataUrl:'' };
+    setCachedImageUrl(newRef.id, result.previewUrl);
+    data[index].images[imageIndex] = newRef;
+    data[index].imageData = '';
+    data[index].imageName = '';
+    data[index].showImage = 'show';
+    saveMetadata();
+    render();
+    try{
+      await persistImageRecord(newRef, result.blob);
+      scheduleImageGarbageCollect();
+    }catch(err){
+      console.error('image replace save error', err);
+      alert('画像の保存に失敗しました。IndexedDBの容量やブラウザ設定をご確認ください。');
+    }
+  });
+}
+function removeItemImageAt(index, imageIndex){
+  ensureImageRefs(index);
+  if(!data[index].images[imageIndex]) return;
+  pushImageHistory(index);
+  data[index].images.splice(imageIndex,1);
+  data[index].imageData = '';
+  data[index].imageName = '';
+  if(!data[index].images.length) data[index].showImage = 'hide';
+  if(imageModalState.open && imageModalState.itemIndex === index){
+    if(!data[index].images.length) closeImageModal();
+    else imageModalState.imageIndex = Math.min(imageModalState.imageIndex, data[index].images.length - 1);
+  }
+  saveMetadata();
+  render();
+  scheduleImageGarbageCollect();
+}
+function clearItemImage(index){
+  ensureImageRefs(index);
+  if(!data[index].images.length && !data[index].imageData) return;
+  pushImageHistory(index);
+  data[index].images = [];
+  data[index].imageData = '';
+  data[index].imageName = '';
+  data[index].showImage = 'hide';
+  if(imageModalState.open && imageModalState.itemIndex === index) closeImageModal();
+  saveMetadata();
+  render();
+  scheduleImageGarbageCollect();
+}
+function undoImageChange(index){
+  const item = data[index];
+  ensureImageRefs(index);
+  ensureImageHistory(item);
+  if(!item.imageHistoryPast.length) return;
+  item.imageHistoryFuture.unshift(cloneImages(item.images));
+  if(item.imageHistoryFuture.length > IMAGE_HISTORY_LIMIT){
+    item.imageHistoryFuture = item.imageHistoryFuture.slice(0, IMAGE_HISTORY_LIMIT);
+  }
+  const previous = item.imageHistoryPast.pop();
+  restoreImageHistoryState(index, previous);
+  saveMetadata();
+  render();
+  scheduleImageGarbageCollect();
+}
+function redoImageChange(index){
+  const item = data[index];
+  ensureImageRefs(index);
+  ensureImageHistory(item);
+  if(!item.imageHistoryFuture.length) return;
+  item.imageHistoryPast.push(cloneImages(item.images));
+  if(item.imageHistoryPast.length > IMAGE_HISTORY_LIMIT){
+    item.imageHistoryPast = item.imageHistoryPast.slice(-IMAGE_HISTORY_LIMIT);
+  }
+  const nextState = item.imageHistoryFuture.shift();
+  restoreImageHistoryState(index, nextState);
+  saveMetadata();
+  render();
+  scheduleImageGarbageCollect();
+}
+function triggerImagePicker(index){
+  const input = document.getElementById(`imageInput-${index}`);
+  if(input) input.click();
+}
+function triggerImageReplacePicker(index, imageIndex){
+  const input = document.getElementById(`imageReplaceInput-${index}-${imageIndex}`);
+  if(input) input.click();
+}
+function handleItemImageChange(index, input){
+  const files = input && input.files ? input.files : null;
+  if(!files || !files.length) return;
+  addItemImages(index, files);
+  input.value = "";
+}
+function handleItemImageReplace(index, imageIndex, input){
+  const file = input && input.files && input.files[0];
+  if(!file) return;
+  replaceItemImage(index, imageIndex, file);
+  input.value = "";
+}
+function getImageSrc(img){
+  if(!img) return '';
+  if(img.legacyDataUrl) return img.legacyDataUrl;
+  if(img.id && imageUrlCache.has(img.id)) return imageUrlCache.get(img.id);
+  if(img.id) ensureImageUrl(img.id);
+  return '';
+}
+function ensureImageUrl(id){
+  if(!id || imageUrlCache.has(id)) return Promise.resolve(imageUrlCache.get(id) || '');
+  if(imageLoadPromises.has(id)) return imageLoadPromises.get(id);
+  const loadPromise = getImageBlob(id)
+    .then(blob=>{
+      if(!blob) return '';
+      const url = URL.createObjectURL(blob);
+      setCachedImageUrl(id, url);
+      requestAnimationFrame(()=>render());
+      return url;
+    })
+    .catch(err=>{
+      console.error('image load error', err);
+      return '';
+    })
+    .finally(()=>{
+      imageLoadPromises.delete(id);
+    });
+  imageLoadPromises.set(id, loadPromise);
+  return loadPromise;
+}
+async function migrateLegacyImagesForAll(){
+  let changed = false;
+  try{
+    for(const eventName of Object.keys(events)){
+      for(const item of safeArr(events[eventName])){
+        const migrated = [];
+        let itemChanged = false;
+        for(const img of safeArr(item.images)){
+          if(img && img.id){
+            migrated.push({id:img.id, name:img.name, legacyDataUrl:''});
+            continue;
+          }
+          const legacyDataUrl = safeStr(img && img.legacyDataUrl);
+          if(legacyDataUrl){
+            const id = generateImageId();
+            const blob = dataUrlToBlob(legacyDataUrl);
+            await putImageBlob(id, blob, img.name || 'image');
+            const url = URL.createObjectURL(blob);
+            setCachedImageUrl(id, url);
+            migrated.push({id, name:img.name || 'image', legacyDataUrl:''});
+            itemChanged = true;
+            changed = true;
+          }
+        }
+        if(!migrated.length && item.imageData){
+          const id = generateImageId();
+          const blob = dataUrlToBlob(item.imageData);
+          await putImageBlob(id, blob, item.imageName || 'image');
+          const url = URL.createObjectURL(blob);
+          setCachedImageUrl(id, url);
+          migrated.push({id, name:item.imageName || 'image', legacyDataUrl:''});
+          itemChanged = true;
+          changed = true;
+        }
+        if(itemChanged){
+          item.images = migrated;
+          item.imageData = '';
+          item.imageName = '';
+          item.showImage = item.images.length ? 'show' : item.showImage;
+        }
+      }
+    }
+    data = events[currentEvent];
+    if(changed){
+      saveMetadata();
+      render();
+      scheduleImageGarbageCollect();
+    }
+  }catch(err){
+    console.error('legacy image migration error', err);
+  }
+}
+
+function ensureTwitterScript(){
+  if(window.twttr && window.twttr.widgets && typeof window.twttr.widgets.createTweet === 'function') return;
+  if(twitterScriptRequested) return;
+  twitterScriptRequested = true;
+  let script = document.getElementById('twitter-wjs');
+  if(!script){
+    script = document.createElement('script');
+    script.id = 'twitter-wjs';
+    script.async = true;
+    script.src = 'https://platform.twitter.com/widgets.js';
+    document.head.appendChild(script);
+  }
+  script.addEventListener('load', ()=>setTimeout(()=>render(), 50), {once:true});
+}
+function renderTweetFallback(el, url){
+  if(!el) return;
+  const safeUrl = escapeHtml(url || '');
+  el.innerHTML = `<div class="imageEmpty tweetFallback">X埋め込みを表示できませんでした。${safeUrl ? `<br><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">投稿を開く</a>` : ''}</div>`;
+}
+function embedTweet(el, id, url){
+  if(!el) return;
+  const nonce = ++twitterEmbedNonce;
+  el.dataset.embedNonce = String(nonce);
+  if(!id){
+    renderTweetFallback(el, url);
+    return;
+  }
+  ensureTwitterScript();
+  el.innerHTML = '<div class="imageEmpty">X埋め込みを読み込み中...</div>';
+  let attempts = 0;
+  const tryEmbed = ()=>{
+    if(el.dataset.embedNonce !== String(nonce)) return true;
+    if(!(window.twttr && window.twttr.widgets && typeof window.twttr.widgets.createTweet === 'function')) return false;
+    el.innerHTML = '';
+    window.twttr.widgets.createTweet(id, el, {conversation:'none', dnt:true, align:'center'})
+.then(widget=>{ if(!widget && !el.innerHTML.trim()) renderTweetFallback(el, url); const m = el && el.id && el.id.match(/tweet-(\d+)/); if(m) setTimeout(()=>updateTweetScrollSlider(Number(m[1])), 120); })
+      .catch(err=>{ console.error('tweet embed error', err); renderTweetFallback(el, url); });
+    return true;
+  };
+  if(tryEmbed()) return;
+  const timer = setInterval(()=>{
+    attempts += 1;
+    if(tryEmbed()){
+      clearInterval(timer);
+      return;
+    }
+    if(attempts >= 20){
+      clearInterval(timer);
+      renderTweetFallback(el, url); const m = el && el.id && el.id.match(/tweet-(\d+)/); if(m) setTimeout(()=>updateTweetScrollSlider(Number(m[1])), 60);
+    }
+  }, 250);
+}
+
+function buildPersistEvents(){
+  const cloned = JSON.parse(JSON.stringify(events));
+  Object.keys(cloned).forEach(eventName=>{
+    cloned[eventName] = safeArr(cloned[eventName]).map(item=>{
+      delete item.imageHistoryPast;
+      delete item.imageHistoryFuture;
+      item.images = safeArr(item.images).map(img=>({ id:safeStr(img.id), name:safeStr(img.name) })).filter(img=>img.id);
+      item.imageData = '';
+      item.imageName = '';
+      return item;
+    });
+  });
+  return cloned;
+}
+function saveMetadata(){
+  events[currentEvent] = data;
+  try{
+    localStorage.setItem("doujinEvents", JSON.stringify(buildPersistEvents()));
+    metadataSaveErrorShown = false;
+  }catch(err){
+    console.error('metadata save error', err);
+    if(!metadataSaveErrorShown){
+      alert('一覧データの保存に失敗しました。ブラウザの保存容量をご確認ください。');
+      metadataSaveErrorShown = true;
+    }
+  }
+}
+function saveAttr(){
+  localStorage.setItem("doujinAttributes", JSON.stringify(attributes));
+}
+function updateEventList(){
+  let sel=document.getElementById("eventSelect");
+  sel.innerHTML="";
+  Object.keys(events).forEach(e=>{
+    let op=document.createElement("option");
+    op.value=e;
+    op.text=e;
+    if(e===currentEvent) op.selected=true;
+    sel.appendChild(op);
+  });
+}
+function collectAllAttributes(){
+  let attrSet = new Set(attributes);
+  Object.values(events).forEach(arr=>{
+    safeArr(arr).forEach(item=>{
+      safeArr(item.attrs).forEach(a=>{
+        a = safeStr(a).trim();
+        if(a) attrSet.add(a);
+      });
+    });
+  });
+  return Array.from(attrSet).sort((a,b)=>a.localeCompare(b,'ja'));
+}
+function updateAttrUI(){
+  attributes = collectAllAttributes();
+  saveAttr();
+  const filterSelect = document.getElementById("attrFilter");
+  const currentFilter = filterSelect.value;
+  filterSelect.innerHTML = '<option value="">全属性</option>';
+  attributes.forEach(attr=>{
+    const op=document.createElement("option");
+    op.value=attr;
+    op.textContent=attr;
+    if(attr===currentFilter) op.selected=true;
+    filterSelect.appendChild(op);
+  });
+  const deleteSelect = document.getElementById("attrDeleteSelect");
+  const currentDelete = deleteSelect.value;
+  deleteSelect.innerHTML = '<option value="">削除する属性タグを選択</option>';
+  attributes.forEach(attr=>{
+    const op=document.createElement("option");
+    op.value=attr;
+    op.textContent=attr;
+    if(attr===currentDelete) op.selected=true;
+    deleteSelect.appendChild(op);
+  });
+  const list = document.getElementById("attrManageList");
+  list.innerHTML = "";
+  attributes.forEach(attr=>{
+    const chip = document.createElement("span");
+    chip.className = "attrManageTag";
+    chip.innerHTML = `${escapeHtml(attr)} <button type="button" onclick="deleteGlobalAttr('${escJs(attr)}')">削除</button>`;
+    list.appendChild(chip);
+  });
+}
+function switchEvent(){
+  currentEvent=document.getElementById("eventSelect").value;
+  if(!events[currentEvent]) events[currentEvent] = [];
+  localStorage.setItem("currentEvent",currentEvent);
+  data=events[currentEvent].map(normalizeItem);
+  if(imageModalState.open) closeImageModal();
+  render();
+}
+function addEvent(){
+  let name=document.getElementById("newEvent").value.trim();
+  if(!name) return;
+  if(events[name]){
+    alert('同じ名前のイベントが既にあります。');
+    return;
+  }
+  events[name]=[];
+  currentEvent=name;
+  data=events[currentEvent].map(normalizeItem);
+  localStorage.setItem("currentEvent",currentEvent);
+  document.getElementById("newEvent").value="";
+  updateEventList();
+  saveMetadata();
+  render();
+}
+function renameEvent(){
+  const oldName = currentEvent;
+  if(!oldName || !events[oldName]) return;
+  const nextNameRaw = prompt(`イベント名を変更します。\n現在: ${oldName}\n新しいイベント名を入力してください。`, oldName);
+  if(nextNameRaw == null) return;
+  const nextName = safeStr(nextNameRaw).trim();
+  if(!nextName || nextName === oldName) return;
+  if(events[nextName]){
+    alert('同じ名前のイベントが既にあります。');
+    return;
+  }
+  events[nextName] = events[oldName];
+  delete events[oldName];
+  currentEvent = nextName;
+  data = events[currentEvent].map(normalizeItem);
+  localStorage.setItem("currentEvent",currentEvent);
+  updateEventList();
+  saveMetadata();
+  render();
+}
+function deleteEvent(targetEventName){
+  const eventName = safeStr(targetEventName || currentEvent).trim();
+  if(!eventName || !events[eventName]) return;
+  if(!confirm(`イベント：${eventName} を削除しますか？`)) return;
+  delete events[eventName];
+  if(!Object.keys(events).length){
+    events["イベント"] = [];
+  }
+  if(currentEvent === eventName || !events[currentEvent]){
+    currentEvent = Object.keys(events)[0];
+  }
+  data = events[currentEvent].map(normalizeItem);
+  localStorage.setItem("currentEvent",currentEvent);
+  updateEventList();
+  saveMetadata();
+  render();
+}
+function extractTweetId(url){
+  let m=safeStr(url).match(/status\/(\d+)/);
+  return m?m[1]:null;
+}
+function isXUrl(url){
+  const value = safeStr(url).trim().toLowerCase();
+  return /^(https?:\/\/)?(www\.)?(x\.com|twitter\.com)\//.test(value);
+}
+function isPictblandUrl(url){
+  const value = safeStr(url).trim().toLowerCase();
+  return /^(https?:\/\/)?(www\.)?pictbland\.net\//.test(value);
+}
+function isPixivUrl(url){
+  const value = safeStr(url).trim().toLowerCase();
+  return /^(https?:\/\/)?(www\.)?pixiv\.net\//.test(value);
+}
+function isSupportedPostUrl(url){
+  return isXUrl(url) || isPictblandUrl(url) || isPixivUrl(url);
+}
+function canEmbedX(url){
+  return isXUrl(url) && !!extractTweetId(url);
+}
+
+function getUrlInputValues(){
+  return Array.from(document.querySelectorAll('.urlInputField'))
+    .map(el=>safeStr(el.value).trim())
+    .filter(Boolean);
+}
+function updateUrlRowNumbers(){
+  Array.from(document.querySelectorAll('#urlInputList .urlInputRow')).forEach((row, index)=>{
+    const label = row.querySelector('.urlRowIndex');
+    if(label) label.textContent = index + 1;
+    const removeBtn = row.querySelector('.urlRowRemoveBtn');
+    if(removeBtn) removeBtn.disabled = document.querySelectorAll('#urlInputList .urlInputRow').length <= 1;
+  });
+}
+function addUrlInputRow(value=''){
+  const list = document.getElementById('urlInputList');
+  if(!list) return;
+  const currentCount = list.querySelectorAll('.urlInputRow').length;
+  if(currentCount >= 15){
+    alert('URL入力欄は最大15件までです。');
+    return;
+  }
+  const row = document.createElement('div');
+  row.className = 'urlInputRow';
+  row.innerHTML = `
+    <span class="urlRowIndex">${currentCount + 1}</span>
+    <input class="urlInputField" placeholder="投稿URL（X / pictBLand / pixiv）" value="${escapeHtml(value)}">
+    <button type="button" class="smallBtn deleteBtn urlRowRemoveBtn" onclick="removeUrlInputRow(this)">削除</button>
+  `;
+  list.appendChild(row);
+  const input = row.querySelector('.urlInputField');
+  if(input){
+    input.addEventListener('keydown', e=>{
+      if(e.key === 'Enter') addFromURL();
+    });
+  }
+  updateUrlRowNumbers();
+}
+function removeUrlInputRow(button){
+  const list = document.getElementById('urlInputList');
+  if(!list) return;
+  const rows = list.querySelectorAll('.urlInputRow');
+  if(rows.length <= 1){
+    const input = rows[0] && rows[0].querySelector('.urlInputField');
+    if(input) input.value = '';
+    return;
+  }
+  const row = button && button.closest('.urlInputRow');
+  if(row) row.remove();
+  updateUrlRowNumbers();
+}
+function ensureDefaultUrlRows(){
+  const list = document.getElementById('urlInputList');
+  if(!list) return;
+  while(list.querySelectorAll('.urlInputRow').length < 3){
+    addUrlInputRow();
+  }
+  updateUrlRowNumbers();
+}
+function clearUrlInputs(){
+  const list = document.getElementById('urlInputList');
+  if(!list) return;
+  list.innerHTML = '';
+  for(let i=0;i<3;i++) addUrlInputRow();
+}
+function addFromURL(){
+  const urls = getUrlInputValues();
+  if(!urls.length) return;
+  urls.slice().reverse().forEach(url=>{
+    data.unshift(normalizeItem({
+      url:url,
+      tweetId:extractTweetId(url),
+      circle:'',
+      author:'',
+      hall:'',
+      booth:'',
+      price:0,
+      buy:false,
+      goods:[],
+      attrs:[],
+      priority:'none',
+      memo:'',
+      imageData:'',
+      imageName:'',
+      images:[],
+      imageHistoryPast:[],
+      imageHistoryFuture:[],
+      showTweet:'show',
+      showImage:'hide',
+      displayMode:'full'
+    }));
+  });
+  saveMetadata();
+  clearUrlInputs();
+  render();
+  requestAnimationFrame(()=>{
+    const firstCard = document.querySelector('#list .card');
+    if(firstCard) firstCard.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+}
+
+function updateField(index,field,value){
+  data[index][field]= field === 'price' ? normalizePrice(value) : value;
+  if(field==="url") data[index].tweetId=extractTweetId(value);
+  saveMetadata();
+}
+function updateGoods(index,value,checked){
+  let arr=safeArr(data[index].goods);
+  if(checked){ if(!arr.includes(value)) arr.push(value); }
+  else arr=arr.filter(g=>g!==value);
+  data[index].goods=arr;
+  saveMetadata(); render();
+}
+function updateAttr(index,value){
+  const newAttrs = parseAttrInput(value);
+  if(!newAttrs.length) return;
+  let arr=safeArr(data[index].attrs);
+  newAttrs.forEach(attr=>{ if(!arr.includes(attr)) arr.push(attr); });
+  data[index].attrs=arr;
+  ensureAttributes(newAttrs);
+  saveMetadata(); render();
+}
+function removeAttr(index,value){
+  data[index].attrs=safeArr(data[index].attrs).filter(a=>a!==value);
+  saveMetadata(); render();
+}
+function addGlobalAttr(){
+  const input = document.getElementById("globalAttrInput");
+  const newAttrs = parseAttrInput(input.value);
+  if(!newAttrs.length) return;
+  ensureAttributes(newAttrs);
+  input.value = "";
+  render();
+}
+function deleteGlobalAttrBySelect(){
+  const value = document.getElementById("attrDeleteSelect").value;
+  if(!value) return;
+  deleteGlobalAttr(value);
+}
+function deleteGlobalAttr(value){
+  value = safeStr(value).trim();
+  if(!value) return;
+  if(!confirm("この属性タグを全体から削除しますか？\n各カードに付いている同じ属性タグもまとめて外れます。")) return;
+  attributes = attributes.filter(attr=>attr!==value);
+  Object.keys(events).forEach(eventName=>{
+    events[eventName] = safeArr(events[eventName]).map(item=>{
+      item = normalizeItem(item);
+      item.attrs = safeArr(item.attrs).filter(attr=>attr!==value);
+      return item;
+    });
+  });
+  data = events[currentEvent].map(normalizeItem);
+  const filterSelect = document.getElementById("attrFilter");
+  if(filterSelect.value === value) filterSelect.value = "";
+  saveAttr();
+  saveMetadata();
+  render();
+}
+function deleteCircle(index){
+  if(!confirm("削除しますか？")) return;
+  if(imageModalState.open && imageModalState.itemIndex === index) closeImageModal();
+  data.splice(index,1);
+  saveMetadata();
+  render();
+  scheduleImageGarbageCollect();
+}
+function getPriorityClass(priority){
+  if(priority === 'must') return 'priorityTag priorityMust';
+  if(priority === 'maybe') return 'priorityTag priorityMaybe';
+  return 'priorityTag priorityNone';
+}
+function getGoodsSortValue(item){
+  const itemGoods = safeArr(item.goods);
+  const found = GOODS_ORDER.findIndex(g=>itemGoods.includes(g));
+  return found === -1 ? 999 : found;
+}
+function getAttrSortValue(item){
+  const attrs = safeArr(item.attrs).slice().sort((a,b)=>a.localeCompare(b,'ja'));
+  return attrs[0] || 'zzz';
+}
+function boothKey(value){
+  value = safeStr(value).trim();
+  if(!value) return 'zzz';
+  const m = value.match(/^([A-Za-zぁ-んァ-ヶ一-龠]+)?\s*([0-9]+)?\s*([a-zA-Z])?/);
+  if(!m) return value;
+  const prefix = m[1] || '';
+  const num = String(parseInt(m[2] || '99999',10)).padStart(5,'0');
+  const suffix = (m[3] || '').toLowerCase();
+  return `${prefix}-${num}-${suffix}`;
+}
+function matchesSearch(item, keyword){
+  if(!keyword) return true;
+  const haystack = [item.circle,item.author,item.hall,item.booth,item.url,item.memo,...safeArr(item.goods), ...safeArr(item.attrs), PRIORITY_LABEL[item.priority] || ''].join(' ').toLowerCase();
+  return haystack.includes(keyword);
+}
+function getImageGridColumns(count){
+  if(count <= 1) return 1;
+  if(count <= 4) return 2;
+  if(count <= 9) return 3;
+  return 4;
+}
+function getModalDisplayPercent(sliderValue){ return 30 + (Number(sliderValue || 0) * 0.6); }
+function updateImageModalSize(sliderValue){
+  imageModalState.sliderValue = Number(sliderValue || 0);
+  const percent = getModalDisplayPercent(imageModalState.sliderValue);
+  const figure = document.getElementById('imageModalFigure');
+  const valueEl = document.getElementById('imageModalSizeValue');
+  if(figure){
+    figure.style.width = percent + 'vw';
+    figure.style.height = percent + 'vh';
+    figure.style.maxWidth = '90vw';
+    figure.style.maxHeight = '90vh';
+  }
+  if(valueEl) valueEl.textContent = Math.round(percent) + '%';
+}
+function syncImageModal(){
+  const modal = document.getElementById('imageModal');
+  const imgEl = document.getElementById('imageModalImg');
+  const metaEl = document.getElementById('imageModalMeta');
+  if(!imageModalState.open || imageModalState.itemIndex < 0 || !data[imageModalState.itemIndex]){
+    if(modal){ modal.classList.remove('show'); modal.setAttribute('aria-hidden', 'true'); }
+    return;
+  }
+  ensureImageRefs(imageModalState.itemIndex);
+  const images = safeArr(data[imageModalState.itemIndex].images);
+  if(!images.length){ closeImageModal(); return; }
+  imageModalState.imageIndex = (imageModalState.imageIndex + images.length) % images.length;
+  const currentImage = images[imageModalState.imageIndex];
+  const src = getImageSrc(currentImage);
+  imgEl.src = src || '';
+  imgEl.alt = currentImage.name || '拡大画像';
+  metaEl.textContent = `${imageModalState.imageIndex + 1} / ${images.length} ${currentImage.name ? ' - ' + currentImage.name : ''}${src ? '' : '（読み込み中）'}`;
+  modal.classList.add('show');
+  modal.setAttribute('aria-hidden', 'false');
+  document.getElementById('imageModalSize').value = imageModalState.sliderValue;
+  updateImageModalSize(imageModalState.sliderValue);
+}
+function openImageModal(itemIndex, imageIndex){
+  ensureImageRefs(itemIndex);
+  if(!safeArr(data[itemIndex].images).length) return;
+  imageModalState.open = true;
+  imageModalState.itemIndex = itemIndex;
+  imageModalState.imageIndex = imageIndex || 0;
+  if(!imageModalState.sliderValue && imageModalState.sliderValue !== 0) imageModalState.sliderValue = 60;
+  syncImageModal();
+}
+function closeImageModal(){
+  imageModalState.open = false;
+  imageModalState.itemIndex = -1;
+  imageModalState.imageIndex = 0;
+  const modal = document.getElementById('imageModal');
+  modal.classList.remove('show');
+  modal.setAttribute('aria-hidden', 'true');
+}
+function moveModalImage(delta){
+  if(!imageModalState.open || imageModalState.itemIndex < 0) return;
+  ensureImageRefs(imageModalState.itemIndex);
+  const images = safeArr(data[imageModalState.itemIndex].images);
+  if(!images.length) return;
+  imageModalState.imageIndex = (imageModalState.imageIndex + delta + images.length) % images.length;
+  syncImageModal();
+}
+
+function buildCardHeader(d, index, goodsHTML, attrHTML){
+  const checked = isItemSelected(d) ? 'checked' : '';
+  return `
+<div class="inlineGroup">
+  <input type="checkbox" class="selectCheck" ${checked} onchange="toggleItemSelection('${escJs(d.uid)}', this.checked)">
+  <button type="button" class="cardDragHandle" draggable="true" ondragstart="handleCardDragStart(event, '${escJs(d.uid)}')" ondragend="handleCardDragEnd()" onpointerdown="handleCardPointerDown(event, '${escJs(d.uid)}')" onpointermove="handleCardPointerMove(event)" onpointerup="handleCardPointerUp(event)" onpointercancel="handleCardPointerCancel(event)">並び替え</button>
+  ${index===0 ? '<span class="recentBadge">直近追加</span>' : ''}
+  <span class="tag">${escapeHtml(d.hall || '未設定')}</span>
+  <span class="${getPriorityClass(d.priority)}">${escapeHtml(PRIORITY_LABEL[d.priority] || '未設定')}</span>
+  ${getPurchaseTagHTML(d)}
+  ${goodsHTML}
+  ${attrHTML}
+  <button type="button" class="purchaseButton ${d.buy ? 'isBought' : ''}" onclick="togglePurchaseState(${index})">${d.buy ? '購入済み解除' : '購入ボタン'}</button>
+  <select class="modeSelect" onchange="setItemDisplayMode(${index}, this.value)">
+    <option value="full" ${d.displayMode==='full'?'selected':''}>通常表示</option>
+    <option value="compact" ${d.displayMode==='compact'?'selected':''}>省略表示</option>
+  </select>
+  <button class="deleteBtn" onclick="deleteCircle(${index})">削除</button>
+</div>`;
+}
+function buildCompactContent(d){
+  const boothHTML = d.booth ? `<span class="tag boothTag">配置 ${escapeHtml(d.booth)}</span>` : '';
+  const priceHTML = (d.buy || Number(d.price||0) > 0) ? `<span class="tag priceTag">¥${escapeHtml(d.price)}</span>` : '';
+  const goodsHTML = safeArr(d.goods).map(g=>`<span class="goodsTag">${escapeHtml(g)}</span>`).join('');
+  const attrHTML = safeArr(d.attrs).map(a=>`<span class="attrTag">${escapeHtml(a)}</span>`).join('');
+  const title = escapeHtml(d.circle || d.author || '未入力');
+  return `
+<div class="compactCardBody">
+  <div class="compactTitle">${title}</div>
+  <div class="compactTagRow">
+    <span class="tag">${escapeHtml(d.hall || '未設定')}</span>
+    ${boothHTML}
+    <span class="${getPriorityClass(d.priority)}">${escapeHtml(PRIORITY_LABEL[d.priority] || '未設定')}</span>
+    ${priceHTML}
+  </div>
+  <div class="compactTagRow">${goodsHTML}</div>
+  <div class="compactTagRow">${attrHTML}</div>
+</div>`;
+}
+function buildImagePanel(item, index){
+  if(item.showImage !== 'show') return '';
+  const images = safeArr(item.images);
+  const hasOpenUrl = canOpenCardUrl(item.url);
+  const panelLinkHTML = hasOpenUrl ? `<div class="imagePanelLinkRow"><a class="cardUrlLink" href="${escapeHtml(normalizeUrlForOpen(item.url))}" target="_blank" rel="noopener noreferrer" onclick="openCardUrl('${escJs(normalizeUrlForOpen(item.url))}', event)">画像関連URLを開く</a></div>` : '';
+  if(images.length){
+    const columns = getImageGridColumns(images.length);
+    const imageHTML = images.map((img, imageIndex)=>{
+      const src = getImageSrc(img);
+      return `
+      <div class="imageThumbCard" data-image-index="${imageIndex}" ondragover="handleImageDragOver(event, ${index})" ondrop="handleImageDrop(event, ${index})">
+        <div class="imageThumbFrame" onclick="openImageModal(${index}, ${imageIndex})" title="タップで拡大表示">
+          ${hasOpenUrl ? `<button type="button" class="imageUrlJump" onclick="openCardUrl('${escJs(normalizeUrlForOpen(item.url))}', event)">URLへ移動</button>` : ''}
+          ${src ? `<img src="${src}" alt="お品書き画像 ${imageIndex + 1}">` : `<div class="imageEmpty">画像を読み込み中...</div>`}
+        </div>
+        <div class="imageThumbMeta">${imageIndex + 1}. ${escapeHtml(img.name || 'image')}</div>
+        <div class="imageThumbActions">
+          <button type="button" class="imageDragHandle" draggable="true" ondragstart="handleImageDragStart(event, ${index}, ${imageIndex})" ondragend="handleImageDragEnd()" onpointerdown="handleImagePointerDown(event, ${index}, ${imageIndex})" onpointermove="handleImagePointerMove(event)" onpointerup="handleImagePointerUp(event)" onpointercancel="handleImagePointerCancel(event)">並び替え</button>
+          <button type="button" class="smallBtn" onclick="openImageModal(${index}, ${imageIndex})">拡大表示</button>
+          ${hasOpenUrl ? `<button type="button" class="smallBtn" onclick="openCardUrl('${escJs(normalizeUrlForOpen(item.url))}', event)">URLへ移動</button>` : ''}
+          <button type="button" class="smallBtn" onclick="triggerImageReplacePicker(${index}, ${imageIndex})">画像変更</button>
+          <button type="button" class="smallBtn resetPriceBtn" onclick="removeItemImageAt(${index}, ${imageIndex})">この画像を削除</button>
+          <input id="imageReplaceInput-${index}-${imageIndex}" class="hiddenFileInput" type="file" accept="image/*" onchange="handleItemImageReplace(${index}, ${imageIndex}, this)">
+        </div>
+      </div>`;
+    }).join('');
+    return `
+      <div class="mediaPanel">
+        <div class="mediaPanelHead">お品書き画像</div>
+        ${panelLinkHTML}
+        <div class="imageCountText">${images.length} / 10 枚（PC: ドラッグ / iPhone: タッチドラッグで並び替え）</div>
+        <div class="imageDropHint">ここへ画像をドラッグ＆ドロップでも追加できます</div>
+        <div id="imageDropPanel-${index}" class="imageGalleryWrap" ondragover="handleImageDropZoneDragOver(event, ${index})" ondragleave="handleImageDropZoneDragLeave(${index})" ondrop="handleImageDropZoneDrop(event, ${index})">
+          <div class="imageGallery" style="grid-template-columns:repeat(${columns}, minmax(0,1fr));">${imageHTML}</div>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="mediaPanel">
+      <div class="mediaPanelHead">お品書き画像</div>
+      ${panelLinkHTML}
+      <div id="imageDropPanel-${index}" class="imagePreviewWrap" ondragover="handleImageDropZoneDragOver(event, ${index})" ondragleave="handleImageDropZoneDragLeave(${index})" ondrop="handleImageDropZoneDrop(event, ${index})">${hasOpenUrl ? `<button type="button" class="imageUrlJump" onclick="openCardUrl('${escJs(normalizeUrlForOpen(item.url))}', event)">URLへ移動</button>` : ''}<div class="imageEmpty">画像が未設定です</div></div>
+    </div>`;
+}
+function buildTweetPanel(index){
+  return `<div class="mediaPanel"><div class="mediaPanelHead">X埋め込み</div><div id="tweetScrollWrap-${index}" class="tweetScrollWrap"><div id="tweetScrollInner-${index}" class="tweetScrollInner"><div class="tweetBox" id="tweet-${index}"></div></div></div><div class="tweetScrollRangeWrap"><input id="tweetScrollRange-${index}" type="range" min="0" max="0" value="0" step="1" oninput="syncTweetScrollFromRange(${index}, this.value)"><div class="tweetScrollHint">横スライドバーで埋め込み表示の位置を調整できます</div></div></div>`;
+}
+function render(){
+  updateAttrUI();
+  let list=document.getElementById("list");
+  list.innerHTML="";
+  applyCardColumnCount();
+  list.ondragover = handleCardDragOver;
+  list.ondrop = handleCardDrop;
+  let total=0;
+  const searchWord = document.getElementById('search').value.trim().toLowerCase();
+  const hallFilter = document.getElementById('hallFilter').value;
+  const goodsFilter = document.getElementById('goodsFilter').value;
+  const attrFilter = document.getElementById('attrFilter').value;
+  const priorityFilter = document.getElementById('priorityFilter').value;
+  const sortMode = document.getElementById('sortMode').value;
+  let view = data.map((item,index)=>({ item: normalizeItem(item), index }));
+  view = view.filter(({item})=>{
+    if(hallFilter && item.hall !== hallFilter) return false;
+    if(goodsFilter && !safeArr(item.goods).includes(goodsFilter)) return false;
+    if(attrFilter && !safeArr(item.attrs).includes(attrFilter)) return false;
+    if(priorityFilter && (item.priority || 'none') !== priorityFilter) return false;
+    if(!matchesSearch(item, searchWord)) return false;
+    return true;
+  });
+  if(sortMode){
+    view.sort((a,b)=>{
+      const A=a.item, B=b.item;
+      if(sortMode === 'priority') return (PRIORITY_ORDER[A.priority] - PRIORITY_ORDER[B.priority]) || A.circle.localeCompare(B.circle,'ja') || a.index - b.index;
+      if(sortMode === 'goods') return (getGoodsSortValue(A) - getGoodsSortValue(B)) || A.circle.localeCompare(B.circle,'ja') || a.index - b.index;
+      if(sortMode === 'attr') return getAttrSortValue(A).localeCompare(getAttrSortValue(B),'ja') || A.circle.localeCompare(B.circle,'ja') || a.index - b.index;
+      if(sortMode === 'place') return A.hall.localeCompare(B.hall,'ja') || boothKey(A.booth).localeCompare(boothKey(B.booth),'ja') || A.circle.localeCompare(B.circle,'ja') || a.index - b.index;
+      if(sortMode === 'priceAsc') return Number(A.price||0)-Number(B.price||0) || a.index - b.index;
+      if(sortMode === 'priceDesc') return Number(B.price||0)-Number(A.price||0) || a.index - b.index;
+      if(sortMode === 'boughtFirst') return getBuySortValue(A, true) - getBuySortValue(B, true) || A.circle.localeCompare(B.circle,'ja') || a.index - b.index;
+      if(sortMode === 'unboughtFirst') return getBuySortValue(A, false) - getBuySortValue(B, false) || A.circle.localeCompare(B.circle,'ja') || a.index - b.index;
+      return a.index - b.index;
+    });
+  }
+  lastRenderedIndices = view.map(v=>v.index);
+  view.forEach(({item:d,index})=>{
+    if(d.buy) total += Number(d.price||0);
+    let goodsHTML=safeArr(d.goods).map(g=>`<span class="goodsTag">${escapeHtml(g)}</span>`).join("");
+    let attrHTML=safeArr(d.attrs).map(a=>`<span class="attrTag" onclick="removeAttr(${index},'${escJs(a)}')">${escapeHtml(a)} ✕</span>`).join("");
+    const hasUndo = safeArr(d.imageHistoryPast).length > 0;
+    const hasRedo = safeArr(d.imageHistoryFuture).length > 0;
+
+    let div=document.createElement("div");
+    div.className="card";
+    div.dataset.uid = d.uid;
+    const headerHTML = buildCardHeader(d, index, goodsHTML, attrHTML);
+
+    if(d.displayMode === 'compact'){
+      div.innerHTML = `
+${headerHTML}
+${buildCompactContent(d)}
+`;
+    }else{
+      div.innerHTML=`
+${headerHTML}
+<div class="fieldRow">
+  <input value="${escapeHtml(d.circle)}" placeholder="サークル" onchange="updateField(${index},'circle',this.value)">
+  <input value="${escapeHtml(d.author)}" placeholder="作者" onchange="updateField(${index},'author',this.value)">
+</div>
+<div class="fieldRow">
+  <select onchange="updateField(${index},'hall',this.value);render()">
+    <option value="">ホール</option>
+    <option value="西1" ${d.hall==='西1'?'selected':''}>西1</option>
+    <option value="西2" ${d.hall==='西2'?'selected':''}>西2</option>
+    <option value="西3" ${d.hall==='西3'?'selected':''}>西3</option>
+    <option value="西4" ${d.hall==='西4'?'selected':''}>西4</option>
+    <option value="南1" ${d.hall==='南1'?'selected':''}>南1</option>
+    <option value="南2" ${d.hall==='南2'?'selected':''}>南2</option>
+  </select>
+  <input value="${escapeHtml(d.booth || '')}" placeholder="配置" onchange="updateField(${index},'booth',this.value)">
+</div>
+<div class="sectionTitle">購入品目</div>
+<div class="inlineGroup">
+  <label><input type="checkbox" ${safeArr(d.goods).includes('漫画')?'checked':''} onchange="updateGoods(${index},'漫画',this.checked)">漫画</label>
+  <label><input type="checkbox" ${safeArr(d.goods).includes('イラスト')?'checked':''} onchange="updateGoods(${index},'イラスト',this.checked)">イラスト</label>
+  <label><input type="checkbox" ${safeArr(d.goods).includes('小説')?'checked':''} onchange="updateGoods(${index},'小説',this.checked)">小説</label>
+  <label><input type="checkbox" ${safeArr(d.goods).includes('グッズ')?'checked':''} onchange="updateGoods(${index},'グッズ',this.checked)">グッズ</label>
+  <label><input type="checkbox" ${safeArr(d.goods).includes('セット')?'checked':''} onchange="updateGoods(${index},'セット',this.checked)">セット</label>
+</div>
+<div class="sectionTitle">属性 / 優先順位</div>
+<div class="fieldRow">
+  <input placeholder="属性追加 (Enter / カンマ区切り可)" onkeydown="if(event.key==='Enter'){updateAttr(${index},this.value);this.value=''}">
+  <select onchange="updateField(${index},'priority',this.value);render()">
+    <option value="none" ${d.priority==='none'?'selected':''}>未設定</option>
+    <option value="must" ${d.priority==='must'?'selected':''}>絶対に買う</option>
+    <option value="maybe" ${d.priority==='maybe'?'selected':''}>余裕があれば</option>
+  </select>
+</div>
+<div class="fieldRow">
+  <select onchange="updateAttrFromSelect(${index}, this.value); this.value=''">
+    <option value="">登録済み属性から選択</option>
+    ${attributes.map(attr=>`<option value="${escapeHtml(attr)}">${escapeHtml(attr)}</option>`).join('')}
+  </select>
+</div>
+<div class="sectionTitle">価格 / 購入済み</div>
+<div class="fieldRow">
+  <div class="priceRow">
+    <input type="number" min="0" step="100" inputmode="numeric" value="${escapeHtml(d.price)}" placeholder="価格" onkeydown="preventNegativeNumberInput(event)" oninput="sanitizeNumberInput(this)" onchange="updateField(${index},'price',this.value);this.value=data[${index}].price;render()">
+    <button type="button" class="smallBtn resetPriceBtn" onclick="resetItemPrice(${index})">0円に戻す</button>
+  </div>
+  <label><input type="checkbox" ${d.buy?'checked':''} onchange="updateField(${index},'buy',this.checked);if(this.checked){data[${index}].displayMode='compact';}saveMetadata();render()">購入</label>
+</div>
+<div class="purchaseButtonRow">
+  <button type="button" class="purchaseButton ${d.buy ? 'isBought' : ''}" onclick="togglePurchaseState(${index})">${d.buy ? '購入済み解除' : '購入ボタン'}</button>
+  <span class="purchaseStatusHint">押すと購入済みに切り替え、省略表示になります</span>
+  ${d.buy ? '<span class="tag purchaseTag">購入済み</span>' : ''}
+</div>
+<div class="sectionTitle">メモ</div>
+<textarea placeholder="購入物品のメモ" onchange="updateField(${index},'memo',this.value)">${escapeHtml(d.memo)}</textarea>
+<div class="sectionTitle">URL / 画像</div>
+<input value="${escapeHtml(d.url)}" placeholder="URL" onchange="updateField(${index},'url',this.value);render()">
+${buildCardUrlLink(d.url)}
+<div class="mediaControls">
+  <select class="toggleSelect" onchange="updateMediaVisibility(${index},'tweet',this.value)">
+    <option value="show" ${d.showTweet==='show'?'selected':''}>X埋め込み: 表示</option>
+    <option value="hide" ${d.showTweet==='hide'?'selected':''}>X埋め込み: 非表示</option>
+  </select>
+  <select class="toggleSelect" onchange="updateMediaVisibility(${index},'image',this.value)">
+    <option value="show" ${d.showImage==='show'?'selected':''}>画像: 表示</option>
+    <option value="hide" ${d.showImage==='hide'?'selected':''}>画像: 非表示</option>
+  </select>
+</div>
+<div class="imageActionRow">
+  <button type="button" class="smallBtn" onclick="triggerImagePicker(${index})">画像追加</button>
+  <button type="button" class="smallBtn resetPriceBtn" onclick="clearItemImage(${index})">画像削除</button>
+  <span class="imageCountText">${safeArr(d.images).length} / 10 枚（タップで拡大表示）</span>
+  <input id="imageInput-${index}" class="hiddenFileInput" type="file" accept="image/*" multiple onchange="handleItemImageChange(${index}, this)">
+</div>
+<div class="imageHistoryRow">
+  <button type="button" class="smallBtn" onclick="undoImageChange(${index})" ${hasUndo ? '' : 'disabled'}>← 1個前に戻す</button>
+  <button type="button" class="smallBtn" onclick="redoImageChange(${index})" ${hasRedo ? '' : 'disabled'}>→ 1個先に進む</button>
+  <span class="historyHint">画像編集の履歴は前後5回まで</span>
+</div>
+<div class="mediaGrid">
+  ${(d.showTweet==='show' && canEmbedX(d.url)) ? buildTweetPanel(index) : ''}
+  ${buildImagePanel(d, index)}
+</div>`;
+    }
+    list.appendChild(div);
+    if(d.showTweet === 'show' && canEmbedX(d.url)){
+      setTimeout(()=>{ embedTweet(document.getElementById(`tweet-${index}`), d.tweetId, d.url); initTweetScroll(index); },0);
+    }
+  });
+  document.getElementById("total").innerText=total;
+  view.forEach(({item:d,index})=>{ if(d.showTweet === "show" && canEmbedX(d.url)) updateTweetScrollSlider(index); });
+  if(imageModalState.open) syncImageModal();
+}
+
+document.getElementById("globalAttrInput").addEventListener("keydown",e=>{ if(e.key==="Enter") addGlobalAttr(); });
+document.getElementById("bulkAttrInput").addEventListener("keydown",e=>{ if(e.key==="Enter") applyBulkAttrs(); });
+document.getElementById("imageModal").addEventListener("click",e=>{ if(e.target.id === 'imageModal') closeImageModal(); });
+document.addEventListener("keydown",e=>{
+  if(!imageModalState.open) return;
+  if(e.key === "Escape") closeImageModal();
+  if(e.key === "ArrowLeft") moveModalImage(-1);
+  if(e.key === "ArrowRight") moveModalImage(1);
+});
+
+updateEventList();
+ensureDefaultUrlRows();
+initManageSections();
+applyCardColumnCount();
+applyFloatingNavState();
+window.addEventListener('resize', ()=>{ render(); });
+render();
+updateImageModalSize(60);
+ensureTwitterScript();
+initImageDb().then(()=>migrateLegacyImagesForAll()).catch(()=>{});
+</script>
+<script>
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    console.log('PWA用Service WorkerはHTTPSまたはlocalhostでのみ有効です。');
+    return;
+  }
+
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+      .then(function (registration) {
+        console.log('Service Worker registered:', registration.scope);
+
+        if (registration && registration.update) {
+          registration.update().catch(function (err) {
+            console.warn('Service Worker update check failed:', err);
+          });
+        }
+      })
+      .catch(function (err) {
+        console.warn('Service Worker registration failed:', err);
+      });
+  });
+})();
+</script>
+
+
+</body>
+</html>
