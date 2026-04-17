@@ -1,6 +1,7 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -1812,6 +1813,26 @@ function deleteEvent(targetEventName){
 function extractTweetId(url){
   let m=safeStr(url).match(/status\/(\d+)/);
   return m?m[1]:null;
+}
+function parseAttrInput(value){
+  return safeStr(value)
+    .split(',')
+    .map(v=>v.trim())
+    .filter(Boolean);
+}
+function ensureAttributes(attrList){
+  let changed = false;
+  safeArr(attrList).forEach(value=>{
+    value = safeStr(value).trim();
+    if(value && !attributes.includes(value)){
+      attributes.push(value);
+      changed = true;
+    }
+  });
+  if(changed){
+    attributes.sort((a,b)=>a.localeCompare(b,'ja'));
+    saveAttr();
+  }
 }
 function isXUrl(url){
   const value = safeStr(url).trim().toLowerCase();
