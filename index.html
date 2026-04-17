@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -179,7 +180,7 @@ hr{border:none;border-top:1px solid #333;margin:12px 0}
 
 @media (max-width: 640px){
   body{padding:8px}
-  .grid{grid-template-columns:1fr !important}
+  .grid{grid-template-columns:repeat(var(--card-columns,2),minmax(0,1fr)) !important}
   .floatingNav{right:6px}
   .floatingNavToggle{width:40px;height:40px}
   .floatingNavBtn{width:46px;height:46px;font-size:20px}
@@ -270,7 +271,7 @@ hr{border:none;border-top:1px solid #333;margin:12px 0}
       <option value="4">4列</option>
       <option value="5">5列</option>
     </select>
-    <span class="helperText">初期値は2列です。iPhoneの狭い画面では自動で1列表示を維持します。</span>
+    <span class="helperText">初期値は2列です。iPhoneでも設定した1～5列がそのまま反映されます。</span>
   </div>
 </div>
 
